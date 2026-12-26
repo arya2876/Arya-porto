@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { FaPlay, FaRandom } from 'react-icons/fa';
 import { fullPlaylist, songs } from '../../data/playlist';
 import { gsap, ScrollTrigger, useMotion } from '../../lib/motion';
@@ -30,14 +30,17 @@ const useArtwork = (link, near) => {
   return image;
 };
 
-/** Satu lagu: sampul utuh, foto artis, dan link ke Spotify. */
-const Slide = ({ song, i, active, near, onColor }) => {
+/**
+ * Satu lagu: sampul utuh, foto artis, dan link ke Spotify. `side`: 0 = sedang
+ * tampil, -1 / 1 = sudah lewat / belum. memo: tiap ganti lagu cukup dua yang dirender.
+ */
+const Slide = memo(function Slide({ song, i, side, near, onColor }) {
   const cover = useArtwork(song.track, near);
   const photo = useArtwork(song.profile, near);
   const [small, setSmall] = useState(false);
 
   return (
-    <li className={`slide ${i === active ? 'is-active' : ''}`} style={{ '--at': Math.sign(i - active) }} {...(i === active ? {} : { inert: '' })}>
+    <li className={`slide ${side ? '' : 'is-active'}`} style={{ '--at': side }} {...(side ? { inert: '' } : {})}>
       <div className="slide-cover">
         {cover ? (
           <img
@@ -65,7 +68,20 @@ const Slide = ({ song, i, active, near, onColor }) => {
       </div>
     </li>
   );
-};
+});
+
+// Di luar komponennya, jadi tidak ikut dirender ulang saat lagu berganti.
+const head = (
+  <div className="shell playlist-head">
+    <Wipe as="h2" className="impact impact--xl" text={'On\n*repeat*'} />
+    <div>
+      <Typed className="lead" text="Songs I keep coming back to. Scroll to turn the wheel, pick a title to play it." />
+      <ActionButton href={fullPlaylist} external variant="line" className="playlist-all">
+        My playlist on Spotify
+      </ActionButton>
+    </div>
+  </div>
+);
 
 /**
  * On repeat: roda judul yang berputar satu gerigi per lagu mengikuti scroll,
@@ -80,6 +96,7 @@ const Playlist = () => {
   const player = useRef(null);
   const near = useInViewOnce(ref, '1500px 0px');
   const [active, setActive] = useState(0);
+  const [ahead, setAhead] = useState(0); // hasil Spin: sampulnya dimuat selagi roda berputar
   const [colors, setColors] = useState([]);
   const [loaded, setLoaded] = useState(null); // lagu yang ada di player
   const [failed, setFailed] = useState(false);
@@ -90,21 +107,27 @@ const Playlist = () => {
     // turn: posisi roda sekarang, goal: gerigi tujuan, lean: condong sedikit di antara dua gerigi
     const wheel = { turn: 0, goal: 0, lean: 0 };
     let notch = 0;
+    let radius = 0;
     let spinning = null;
 
     const place = () => {
-      const row = items[0].parentElement.offsetHeight * 0.19;
-      const radius = row / Math.tan((SLOT * Math.PI) / 180);
       items.forEach((item, i) => {
         const at = around(i - wheel.turn - wheel.lean);
+        const hidden = Math.abs(at) > 3.4;
+        item.style.visibility = hidden ? 'hidden' : 'visible';
+        if (hidden) return;
         item.style.transform = `translate3d(0, -50%, ${-radius}px) rotateX(${-at * SLOT}deg) translateZ(${radius}px)`;
         item.style.opacity = Math.max(0, 1 - Math.abs(at) * 0.27);
-        item.style.visibility = Math.abs(at) > 3.4 ? 'hidden' : 'visible';
       });
       if (Math.round(wheel.turn) !== notch) {
         notch = Math.round(wheel.turn);
         playSound('ratchet');
       }
+    };
+    const measure = () => {
+      const row = items[0].parentElement.offsetHeight * 0.19;
+      radius = row / Math.tan((SLOT * Math.PI) / 180);
+      place();
     };
 
     const turnTo = (index) => {
@@ -117,7 +140,7 @@ const Playlist = () => {
       trigger: trackRef.current,
       start: 'top top',
       end: 'bottom bottom',
-      onRefresh: place,
+      onRefresh: measure,
       onUpdate: ({ progress }) => {
         if (spinning) return;
         const raw = progress * COUNT - 0.5;
@@ -145,8 +168,10 @@ const Playlist = () => {
       spin: (onStop) => {
         if (spinning) return;
         const pick = mod(mod(wheel.goal) + 1 + Math.floor(Math.random() * (COUNT - 1)));
-        const steps = mod(pick - wheel.goal) + COUNT * 2;
+        // Sekitar 20 lagu terlewati, berapa pun jumlah lagunya.
+        const steps = mod(pick - wheel.goal) + COUNT * Math.round(20 / COUNT);
         wheel.lean = 0;
+        setAhead(pick);
         spinning = gsap.to(wheel, {
           turn: wheel.goal + steps,
           duration: 3.2,
@@ -205,25 +230,18 @@ const Playlist = () => {
   const spin = () => controls.current.spin?.((index) => player.current && play(index));
   const open = loaded !== null;
 
-  const keepColor = (index, color) =>
+  const keepColor = useCallback((index, color) => {
     setColors((list) => {
       const next = [...list];
       next[index] = color;
       return next;
     });
+  }, []);
 
   return (
     <div ref={ref} className="playlist ink">
       <Curve edge="top" />
-      <div className="shell playlist-head">
-        <Wipe as="h2" className="impact impact--xl" text={'On\n*repeat*'} />
-        <div>
-          <Typed className="lead" text="Songs I keep coming back to. Scroll to turn the wheel, pick a title to play it." />
-          <ActionButton href={fullPlaylist} external variant="line" className="playlist-all">
-            Full playlist on Spotify
-          </ActionButton>
-        </div>
-      </div>
+      {head}
 
       <div ref={trackRef} className="playlist-track" style={{ '--songs': COUNT }}>
         <div className="playlist-stage">
@@ -254,7 +272,14 @@ const Playlist = () => {
 
           <ul className="slides">
             {songs.map((song, i) => (
-              <Slide key={song.track} song={song} i={i} active={active} near={near} onColor={keepColor} />
+              <Slide
+                key={song.track}
+                song={song}
+                i={i}
+                side={Math.sign(i - active)}
+                near={near && (Math.abs(i - active) < 5 || i === ahead)}
+                onColor={keepColor}
+              />
             ))}
           </ul>
 

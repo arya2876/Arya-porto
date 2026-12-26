@@ -30,8 +30,9 @@
   overflow: clip;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Setengah layar per lagu; daftar panjang dirapatkan supaya section ini tidak ikut memanjang. */
   .playlist-track {
-    height: calc(100svh + var(--songs) * 50svh);
+    height: calc(100svh + min(var(--songs) * 50svh, 570svh));
   }
   .playlist-stage {
     position: sticky;
@@ -93,7 +94,7 @@
   overflow: hidden;
   padding-block: 0.06em;
   /* Judul panjang mengecil sendiri supaya tetap satu baris. */
-  font-size: clamp(1.35rem, calc(168cqw / max(var(--length), 9)), min(6rem, 19cqh));
+  font-size: clamp(1.1rem, calc(168cqw / max(var(--length), 9)), min(6rem, 19cqh));
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -122,13 +123,21 @@
     backface-visibility: hidden;
   }
 }
+/* Tanpa roda: daftar biasa yang mengecil supaya muat, atau bisa digulir sendiri di layar kecil. */
 @media (prefers-reduced-motion: reduce) {
+  .wheel {
+    overflow-y: auto;
+  }
   .wheel ol {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
+    height: auto;
+    min-height: 100%;
   }
   .wheel button {
-    font-size: clamp(1rem, calc(150cqw / max(var(--length), 9)), min(3rem, 8cqh));
+    min-height: 1.75rem;
+    font-size: clamp(1rem, calc(150cqw / max(var(--length), 9)), min(3rem, 80cqh / var(--songs)));
   }
 }
 
