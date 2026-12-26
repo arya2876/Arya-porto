@@ -1,0 +1,145 @@
+.footer {
+  position: relative;
+  isolation: isolate;
+  padding: 22vh clamp(0.5rem, 1.2vw, 1.25rem) clamp(0.5rem, 1.2vw, 1.25rem);
+}
+/* Cahaya aksen, lebih pekat di tepi kiri-kanan daripada di tengah. */
+.footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    75% 62vh at 50% 0,
+    transparent 15%,
+    color-mix(in srgb, var(--accent) 45%, transparent) 58%,
+    var(--accent)
+  );
+  mask-image: linear-gradient(transparent, #000 30vh);
+}
+/* Di ujung halaman seluruh panel terlihat, tepat di bawah navbar. */
+.footer-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: space-between;
+  height: max(calc(100svh - 4.4rem + 1.4vw), 34rem);
+  overflow: hidden;
+}
+.footer-head {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  padding: clamp(4rem, 13svh, 8rem) 1rem 0;
+}
+.footer-head .impact {
+  font-size: clamp(2.65rem, min(6.2vw, 11svh), 7.5rem);
+  text-align: center;
+}
+.footer-sign {
+  position: absolute;
+  top: clamp(1.5rem, 5svh, 3.5rem);
+  left: 50%;
+  z-index: 1;
+  width: clamp(9rem, 15vw, 17rem);
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+.footer-column {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  align-content: end;
+  gap: 0.1rem;
+  padding: 0 clamp(1.25rem, 9vw, 11rem) clamp(9rem, 27svh, 17rem);
+  font-family: var(--font-impact);
+  font-size: clamp(1.05rem, min(1.6vw, 2.9svh), 1.9rem);
+  font-weight: 700;
+  font-stretch: 93%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.footer-column--right {
+  justify-items: end;
+}
+.footer-column .label {
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+}
+.footer-column a {
+  transition: color 0.35s var(--ease);
+}
+.footer-column a:hover {
+  color: var(--accent);
+}
+
+.footer-portrait {
+  position: absolute;
+  bottom: -35%;
+  left: 50%;
+  z-index: 2;
+  width: min(59svh, 86vw);
+  max-width: none;
+  margin-left: calc(min(59svh, 86vw) / -2);
+}
+.footer-logos {
+  position: absolute;
+  bottom: clamp(5.5rem, 13svh, 8rem);
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  opacity: 0.55;
+}
+.footer-panel .footer-cta {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 50%;
+  z-index: 4;
+  transform: translateX(-50%);
+}
+
+.footer-legal {
+  position: absolute;
+  right: 0;
+  bottom: clamp(0.5rem, 1.2vw, 1.25rem);
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 clamp(1rem, 2.2vw, 2.5rem) 0.35rem;
+  color: var(--ink);
+}
+.footer-legal button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-transform: inherit;
+}
+@media (max-width: 767px) {
+  .footer-panel {
+    height: max(calc(100svh - 6.8rem), 33rem);
+  }
+  .footer-head {
+    padding-top: 11svh;
+  }
+  .footer-head .impact {
+    font-size: clamp(2rem, min(11vw, 6svh), 4rem);
+  }
+  .footer-column {
+    padding: 0 0 25svh 1.5rem;
+  }
+  .footer-column--right {
+    padding: 0 1.5rem 25svh 0;
+  }
+  .footer-portrait {
+    bottom: -36svh;
+    width: 40svh;
+    margin-left: -20svh;
+  }
+  .footer-legal {
+    position: static;
+    padding-top: 0.75rem;
+  }
+}

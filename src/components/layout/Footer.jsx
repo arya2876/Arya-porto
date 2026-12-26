@@ -1,244 +1,101 @@
-import { motion } from 'framer-motion';
-import { FaGithub, FaLinkedin, FaInstagram, FaTiktok, FaHeart, FaArrowUp, FaYoutube, FaTwitter, FaDribbble } from 'react-icons/fa';
-import { APP_CONFIG, NAV_LINKS } from '../../utils/constants';
-import { scrollToId } from '../../utils/smoothScroll';
-import useScrollAnimation from '../../hooks/useScrollAnimation';
+import { useRef } from 'react';
+import { FaArrowUp } from 'react-icons/fa';
+import { NAV_ITEMS } from '../../data/navigation';
+import { footerLine } from '../../data/story';
+import { SIGNATURE } from '../../lib/strokes';
+import { panelPath } from '../../lib/shapes';
+import { gsap, useMotion } from '../../lib/motion';
+import { useNavOnDark } from '../../lib/tone';
+import { scrollToId, scrollToTop } from '../../utils/smoothScroll';
+import { useElementSize } from '../../hooks/useElementSize';
+import { useSocialList } from '../../hooks/useSocialLinks';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
-import { useSocialLinks } from '../../hooks/useSocialLinks';
+import SkillsLoop from '../ui/SkillsLoop';
+import ActionButton from '../fx/ActionButton';
+import ContourCanvas from '../fx/ContourCanvas';
+import RollText from '../fx/RollText';
+import Strokes from '../fx/Strokes';
+import Wipe from '../fx/Wipe';
+import './Footer.css';
 
-/**
- * Footer Component with multiple sections and back-to-top button
- */
-const SOCIAL_DEFS = [
-    { key: 'instagram', icon: FaInstagram, label: 'Instagram', colors: 'from-pink-500 to-purple-600',   hoverShadow: 'hover:shadow-pink-500/50' },
-    { key: 'tiktok',    icon: FaTiktok,    label: 'TikTok',    colors: 'from-black to-cyan-400',         hoverShadow: 'hover:shadow-cyan-400/50' },
-    { key: 'linkedin',  icon: FaLinkedin,  label: 'LinkedIn',  colors: 'from-blue-600 to-blue-400',     hoverShadow: 'hover:shadow-blue-500/50' },
-    { key: 'github',    icon: FaGithub,    label: 'GitHub',    colors: 'from-gray-800 to-purple-600',   hoverShadow: 'hover:shadow-purple-500/50' },
-    { key: 'youtube',   icon: FaYoutube,   label: 'YouTube',   colors: 'from-red-600 to-red-400',       hoverShadow: 'hover:shadow-red-500/50' },
-    { key: 'twitter',   icon: FaTwitter,   label: 'Twitter',   colors: 'from-sky-500 to-blue-400',      hoverShadow: 'hover:shadow-sky-400/50' },
-    { key: 'dribbble',  icon: FaDribbble,  label: 'Dribbble',  colors: 'from-pink-400 to-rose-500',     hoverShadow: 'hover:shadow-pink-400/50' },
-];
+const tabHeight = (width) => Math.max(width * 0.026, 20);
 
-/**
- * Footer Component with multiple sections and back-to-top button
- */
+const shape = (width, height) =>
+  panelPath(width, height, {
+    tabW: Math.max(width * 0.15, 96),
+    tabH: tabHeight(width),
+    footW: Math.max(width * 0.26, 210),
+    footH: Math.max(width * 0.03, 44),
+    slant: Math.max(width * 0.035, 22),
+    r: Math.max(width * 0.022, 18),
+  });
+
+/** Panel gelap bertakik di atas cahaya aksen; potret berhelm naik dari bawah. */
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
-  const { scrollToTop } = useScrollAnimation();
+  const ref = useRef(null);
+  const panelRef = useRef(null);
+  const { width, height } = useElementSize(panelRef);
   const { personalInfo } = usePortfolioContext();
-  const socialLinksMap = useSocialLinks();
+  const socials = useSocialList();
+  useNavOnDark(panelRef, tabHeight);
 
-  // Use context data with fallback to APP_CONFIG
-  const email = personalInfo?.email || APP_CONFIG.email;
-  const phone = personalInfo?.phone || APP_CONFIG.phone;
-  const location = personalInfo?.location || APP_CONFIG.location;
-  const authorName = personalInfo?.name || APP_CONFIG.author;
+  useMotion(ref, () => {
+    gsap.fromTo(
+      '.footer-portrait',
+      { yPercent: 55 },
+      { yPercent: 0, ease: 'none', scrollTrigger: { trigger: panelRef.current, start: 'top 60%', end: 'bottom bottom', scrub: true } }
+    );
+  }, []);
 
-  // Build social list: only platforms with real URLs
-  const socialLinksData = SOCIAL_DEFS
-    .filter(s => socialLinksMap[s.key])
-    .map(s => ({ ...s, href: socialLinksMap[s.key] }));
-
-  const quickLinks = NAV_LINKS.slice(1, 5); // Skip "Home" for footer
-
-  const handleLinkClick = (e, href) => {
+  const go = (e, id) => {
     e.preventDefault();
-    scrollToId(href.replace('#', ''), { offset: -80 });
+    scrollToId(id);
   };
 
   return (
-    <footer className="relative border-t border-light-border dark:border-dark-border overflow-hidden">
-      {/* Large Transparent Background Text - Omio Style */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-        <motion.div
-          className="text-[12rem] sm:text-[15rem] lg:text-[20rem] font-bold font-display opacity-[0.015] dark:opacity-[0.025] whitespace-nowrap select-none"
-          initial={{ x: '-20%' }}
-          animate={{ x: '20%' }}
-          transition={{
-            duration: 30,
-            repeat: Infinity,
-            repeatType: 'reverse',
-            ease: 'linear',
-          }}
-        >
-          ARYA WINATA
-        </motion.div>
-      </div>
+    <footer ref={ref} className="footer">
+      <div ref={panelRef} className="footer-panel ink" style={width ? { clipPath: `path("${shape(width, height)}")` } : undefined}>
+        <ContourCanvas />
+        <div className="footer-head">
+          <Strokes auto delay={0.9} shape={SIGNATURE} className="footer-sign" />
+          <Wipe className="impact impact--xl" align="center" text={footerLine} />
+        </div>
 
-      {/* Decorative Elements */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary-500/5 rounded-full blur-3xl" />
-
-      <div className="container-custom py-16 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          {/* Brand Section */}
-          <div className="space-y-4">
-            <a href="#home" onClick={(e) => handleLinkClick(e, '#home')} className="inline-flex items-center gap-3 group">
-              <img
-                src="/logo-aw.svg"
-                alt="AW Logo"
-                className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-              />
-              <motion.h3
-                className="text-2xl sm:text-3xl font-bold font-display"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-              >
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-500">
-                  {authorName.toUpperCase()}
-                </span>
-              </motion.h3>
+        <nav className="footer-column footer-column--left" aria-label="Footer">
+          <span className="label">Pages</span>
+          {NAV_ITEMS.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} onClick={(e) => go(e, id)}>
+              <RollText>{label}</RollText>
             </a>
-            <p className="text-light-text-secondary dark:text-dark-text-secondary leading-relaxed">
-              Modern portfolio showcasing digital craftsmanship and innovative solutions.
-              Creating experiences that blend functionality with aesthetics.
-            </p>
-            <div className="flex items-center gap-3">
-              {socialLinksData.map((social, index) => (
-                <motion.a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.label}
-                  className="p-3 rounded-xl bg-transparent border-2 border-light-text-secondary/30 dark:border-dark-text-secondary/30 text-light-text-secondary dark:text-dark-text-secondary hover:border-transparent transition-all duration-300 shadow-lg group relative overflow-hidden"
-                  initial={{ opacity: 0, scale: 0 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ y: -5, scale: 1.15 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  {/* Colored background on hover */}
-                  <span className={`absolute inset-0 bg-gradient-to-br ${social.colors} opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl`} />
-                  <social.icon className="w-5 h-5 relative z-10 group-hover:text-white group-hover:scale-110 transition-all" />
-                </motion.a>
-              ))}
-            </div>
-          </div>
-
-          {/* Quick Links */}
-          <div className="space-y-4">
-            <h4 className="text-lg font-bold font-display text-light-text dark:text-dark-text tracking-wide">
-              NAVIGATION
-            </h4>
-            <ul className="space-y-2">
-              {quickLinks.map((link) => (
-                <li key={link.name}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => handleLinkClick(e, link.href)}
-                    className="text-light-text-secondary dark:text-dark-text-secondary hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Services */}
-          <div className="space-y-4">
-            <h4 className="text-lg font-bold font-display text-light-text dark:text-dark-text tracking-wide">
-              SERVICES
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <a href="#services" className="text-light-text-secondary dark:text-dark-text-secondary hover:text-primary-500 dark:hover:text-primary-400 transition-colors">
-                  Web Development
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="text-light-text-secondary dark:text-dark-text-secondary hover:text-primary-500 dark:hover:text-primary-400 transition-colors">
-                  UI/UX Design
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="text-light-text-secondary dark:text-dark-text-secondary hover:text-primary-500 dark:hover:text-primary-400 transition-colors">
-                  Mobile Development
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="text-light-text-secondary dark:text-dark-text-secondary hover:text-primary-500 dark:hover:text-primary-400 transition-colors">
-                  Consulting
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div className="space-y-4">
-            <h4 className="text-lg font-bold font-display text-light-text dark:text-dark-text tracking-wide">
-              CONTACT
-            </h4>
-            <ul className="space-y-2 text-light-text-secondary dark:text-dark-text-secondary">
-              <li>
-                <a
-                  href={`mailto:${email}`}
-                  className="hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
-                >
-                  {email}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`tel:${phone}`}
-                  className="hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
-                >
-                  {phone}
-                </a>
-              </li>
-              <li>{location}</li>
-            </ul>
-          </div>
+          ))}
+        </nav>
+        <div className="footer-column footer-column--right">
+          <span className="label">Follow on</span>
+          {socials.map(({ key, label, href }) => (
+            <a key={key} href={href} target="_blank" rel="noopener noreferrer">
+              <RollText>{label}</RollText>
+            </a>
+          ))}
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-light-border dark:border-dark-border">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <motion.p
-              className="text-light-text-secondary dark:text-dark-text-secondary text-sm text-center md:text-left"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-            >
-              © {currentYear} <span className="font-semibold text-gradient">{authorName}</span>. All rights reserved.
-              <span className="hidden sm:inline"> Crafted with{' '}
-                <FaHeart className="inline w-4 h-4 text-red-500 animate-pulse" /> and passion
-              </span>
-            </motion.p>
-            <div className="flex items-center gap-6 text-sm">
-              <a
-                href="#privacy"
-                className="text-light-text-secondary dark:text-dark-text-secondary hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="#terms"
-                className="text-light-text-secondary dark:text-dark-text-secondary hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
-              >
-                Terms of Service
-              </a>
-            </div>
-          </div>
+        <div className="footer-logos" aria-hidden="true" {...{ inert: '' }}>
+          <SkillsLoop rows={[1]} />
         </div>
+        <img src="/images/hero-helmet.webp" alt="" loading="lazy" className="footer-portrait" />
+        <ActionButton href={`mailto:${personalInfo.email}`} className="footer-cta">
+          Start a project
+        </ActionButton>
       </div>
 
-      {/* Back to Top Button */}
-      <motion.button
-        onClick={scrollToTop}
-        className="fixed bottom-8 right-8 p-3 rounded-full bg-primary-500 text-white shadow-lg hover:shadow-xl z-40"
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        initial={{ opacity: 0, y: 100 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1 }}
-        aria-label="Back to top"
-      >
-        <FaArrowUp className="w-5 h-5" />
-      </motion.button>
+      <div className="footer-legal label">
+        <span>
+          © {new Date().getFullYear()} {personalInfo.name}. All rights reserved
+        </span>
+        <button type="button" onClick={scrollToTop}>
+          <RollText>Back to top</RollText>
+          <FaArrowUp className="w-3 h-3" />
+        </button>
+      </div>
     </footer>
   );
 };

@@ -7,6 +7,7 @@ import { projects, portfolioCategories } from '../data/projects';
 import { services } from '../data/services';
 import { testimonials } from '../data/testimonials';
 import { workingProcess } from '../data/workingProcess';
+import { achievementsFallback } from '../data/achievements';
 
 const API_BASE = '/api';
 
@@ -23,11 +24,56 @@ const defaultData = {
     services,
     testimonials,
     workingProcess,
-    certificates: [],
+    certificates: achievementsFallback,
     loaded: false,
 };
 
 const PortfolioDataContext = createContext(defaultData);
+
+/* ---- Samakan bentuk data Supabase (snake_case) dengan data statis --------- */
+
+/** "coursera.org/x " -> "https://coursera.org/x"; kosong tetap ''. */
+const cleanUrl = (url) => {
+    const trimmed = (url || '').trim();
+    if (!trimmed || trimmed === '#' || /^(https?:|mailto:|\/)/i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+};
+
+const toExperience = (row) => ({
+    ...row,
+    isCurrent: row.isCurrent ?? row.is_current ?? false,
+    achievements: row.achievements || [],
+    technologies: row.technologies || [],
+});
+
+const toService = (row) => ({
+    ...row,
+    deliveryTime: row.deliveryTime || row.delivery_time || '',
+    features: row.features || [],
+    technologies: row.technologies || [],
+});
+
+const toProject = (row) => ({
+    ...row,
+    fullDescription: row.fullDescription || row.full_description || '',
+    liveUrl: cleanUrl(row.liveUrl || row.live_url),
+    githubUrl: cleanUrl(row.githubUrl || row.github_url),
+    images: row.images || [],
+    technologies: row.technologies || [],
+    tags: row.tags || [],
+});
+
+const toCertificate = (row) => ({ ...row, credential_url: cleanUrl(row.credential_url) });
+
+/** Kategori di DB memakai `slug` dan sudah memuat 'all'; id angkanya diabaikan. */
+const toCategories = (rows) => [
+    { id: 'all', label: 'All Projects' },
+    ...rows.map((row) => ({ id: row.slug, label: row.label })).filter((c) => c.id && c.id !== 'all'),
+];
+
+/** Admin panel menyimpan bio sebagai satu teks berbaris; pecah jadi per kalimat/baris. */
+const toParagraphs = (value) =>
+    [value].flat().filter(Boolean).flatMap((text) => text.split('\n')).map((text) => text.trim()).filter(Boolean);
 
 /**
  * Transform API response to match the format expected by components
@@ -39,8 +85,10 @@ function transformAllData(apiData, staticData) {
     // Convert social links from array to object format
     const socialObj = {};
     (apiData.socialLinks || []).forEach(link => {
-        socialObj[link.platform] = link.url;
+        socialObj[link.platform] = cleanUrl(link.url);
     });
+
+    const paragraphs = toParagraphs(info.about_paragraphs);
 
     return {
         personalInfo: {
@@ -56,7 +104,7 @@ function transformAllData(apiData, staticData) {
             email: info.email || staticData.personalInfo.email,
             phone: info.phone || staticData.personalInfo.phone,
             location: info.location || staticData.personalInfo.location,
-            cv_url: info.cv_url || staticData.personalInfo.cv_url || staticData.personalInfo.cvUrl,
+            cv_url: info.cv_url || staticData.personalInfo.cv_url,
         },
         statistics: (apiData.statistics || []).map(s => ({
             value: parseInt(s.value),
@@ -71,7 +119,7 @@ function transformAllData(apiData, staticData) {
         })),
         techStack: (apiData.techStack || []).map(t => t.name),
         aboutJourney: {
-            paragraphs: info.about_paragraphs || staticData.aboutJourney?.paragraphs || [],
+            paragraphs: paragraphs.length ? paragraphs : staticData.aboutJourney.paragraphs,
         },
     };
 }
@@ -106,13 +154,13 @@ export function PortfolioDataProvider({ children }) {
                     skills: transformed.skills?.length ? transformed.skills : defaultData.skills,
                     techStack: transformed.techStack?.length ? transformed.techStack : defaultData.techStack,
                     aboutJourney: transformed.aboutJourney || defaultData.aboutJourney,
-                    experience: exp?.length ? exp : defaultData.experience,
-                    projects: proj?.length ? proj : defaultData.projects,
-                    portfolioCategories: cats?.length ? [{id: 'all', label: 'All Projects'}, ...cats] : defaultData.portfolioCategories,
-                    services: svc?.length ? svc : defaultData.services,
+                    experience: exp?.length ? exp.map(toExperience) : defaultData.experience,
+                    projects: proj?.length ? proj.map(toProject) : defaultData.projects,
+                    portfolioCategories: cats?.length ? toCategories(cats) : defaultData.portfolioCategories,
+                    services: svc?.length ? svc.map(toService) : defaultData.services,
                     testimonials: testi?.length ? testi : defaultData.testimonials,
                     workingProcess: wp?.length ? wp : defaultData.workingProcess,
-                    certificates: cert || [],
+                    certificates: cert?.length ? cert.map(toCertificate) : defaultData.certificates,
                     loaded: true,
                 });
             } catch (err) {

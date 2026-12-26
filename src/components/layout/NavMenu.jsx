@@ -1,68 +1,159 @@
+import { useEffect, useRef, useState } from 'react';
+import { FaDownload, FaMoon, FaSun } from 'react-icons/fa';
 import { NAV_ITEMS } from '../../data/navigation';
-import { scrollToId } from '../../utils/smoothScroll';
+import { scrollToId, getLenis } from '../../utils/smoothScroll';
+import { ScrollTrigger } from '../../lib/motion';
 import { useTheme } from '../../hooks/useTheme';
-import ThemeToggle from '../ui/ThemeToggle';
-import StaggeredMenu from './StaggeredMenu';
-import { useSocialLinks } from '../../hooks/useSocialLinks';
+import { useSocialList } from '../../hooks/useSocialLinks';
+import { useLoading } from '../../context/LoadingContext';
+import { usePortfolioContext } from '../../context/PortfolioDataContext';
+import ActionButton from '../fx/ActionButton';
+import RollText from '../fx/RollText';
+import './NavMenu.css';
+
+const PHOTOS = [
+  ['/images/gambar1.webp', '/images/Gemini_Generated_Image_2zmaum2zmaum2zma.webp'],
+  ['/images/Gemini_Generated_Image_pdazn8pdazn8pdaz.webp', '/images/Gemini_Generated_Image_15glm215glm215gl.webp'],
+];
 
 /**
- * NavMenu - portfolio navigation using the StaggeredMenu (React Bits) component.
- * Social links sekarang datang dari Supabase via useSocialLinks().
+ * Navbar + menu layar penuh. Urutan menu dari NAV_ITEMS, sosial dari Supabase.
+ * Baris nama depan terlipat setelah scroll; warnanya ikut tone section
+ * (lib/tone.js) dan selalu terang di atas section gelap.
  */
-const menuItems = NAV_ITEMS.map(item => ({
-  label: item.label,
-  ariaLabel: `Go to ${item.label} section`,
-  link: `#${item.id}`,
-}));
-
-const smoothScrollTo = (e, href) => {
-  if (!href || !href.startsWith('#')) return;
-  e.preventDefault();
-  scrollToId(href.slice(1), { offset: -24 });
-};
-
-const SOCIAL_LABELS = {
-  instagram: 'Instagram',
-  tiktok: 'TikTok',
-  linkedin: 'LinkedIn',
-  github: 'GitHub',
-  twitter: 'Twitter',
-  youtube: 'YouTube',
-  dribbble: 'Dribbble',
-  behance: 'Behance',
-};
-
 const NavMenu = () => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-  const buttonColor = isDark ? '#f8fafc' : '#0f172a';
-  const socialLinks = useSocialLinks();
+  const [open, setOpen] = useState(false);
+  const headerRef = useRef(null);
+  const menuRef = useRef(null);
+  const { isLoaded } = useLoading();
+  const { theme, toggleTheme } = useTheme();
+  const { personalInfo } = usePortfolioContext();
+  const socials = useSocialList();
+  const [firstName, ...lastName] = personalInfo.name.split(' ');
 
-  // Build social items dynamically from Supabase data
-  const socialItems = Object.entries(socialLinks).map(([platform, url]) => ({
-    label: SOCIAL_LABELS[platform] || platform.charAt(0).toUpperCase() + platform.slice(1),
-    link: url,
-  }));
+  useEffect(() => {
+    const trigger = ScrollTrigger.create({
+      start: 60,
+      end: 99999, // bukan 'max': di ujung halaman 'max' sudah tidak aktif
+      toggleClass: { targets: headerRef.current, className: 'is-scrolled' },
+    });
+    return () => trigger.kill();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const page = document.querySelectorAll('main, footer');
+    const burger = headerRef.current.querySelector('.nav-burger');
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+
+    page.forEach((el) => (el.inert = true));
+    getLenis()?.stop();
+    window.addEventListener('keydown', onKey);
+    menuRef.current.querySelector('a').focus({ preventScroll: true });
+
+    return () => {
+      page.forEach((el) => (el.inert = false));
+      getLenis()?.start();
+      window.removeEventListener('keydown', onKey);
+      burger.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  const go = (e, id) => {
+    e.preventDefault();
+    setOpen(false);
+    // Tunggu cleanup di atas menyalakan Lenis lagi sebelum scroll.
+    requestAnimationFrame(() => scrollToId(id));
+  };
+
+  const themeButton = (className) => (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className={`race-btn race-btn--line race-btn--square ${className}`}
+      aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+    >
+      {theme === 'dark' ? <FaSun className="w-4 h-4" /> : <FaMoon className="w-4 h-4" />}
+    </button>
+  );
 
   return (
-    <StaggeredMenu
-      isFixed
-      position="right"
-      logoUrl="/logo-aw.svg"
-      brand="Arya Winata"
-      items={menuItems}
-      socialItems={socialItems}
-      displaySocials={socialItems.length > 0}
-      displayItemNumbering
-      colors={['#4a90e2', '#8b5cf6']}
-      accentColor="#8b5cf6"
-      menuButtonColor={buttonColor}
-      openMenuButtonColor={buttonColor}
-      changeMenuColorOnOpen={false}
-      headerExtra={<ThemeToggle />}
-      onItemClick={(e, item) => smoothScrollTo(e, item.link)}
-      onBrandClick={e => smoothScrollTo(e, '#home')}
-    />
+    <>
+      <header ref={headerRef} className={`nav toned ${isLoaded ? 'is-in' : ''} ${open ? 'is-open' : ''}`}>
+        <a href="#home" onClick={(e) => go(e, 'home')} className="nav-brand" aria-label={`${personalInfo.name}, home`}>
+          <span className="nav-first">
+            <span className="serif">{firstName}</span>
+          </span>
+          <span className="nav-last">{lastName.join(' ')}</span>
+        </a>
+
+        <img src="/logo-aw.svg" alt="" className="nav-logo" />
+
+        <div className="nav-actions">
+          {personalInfo.cv_url &&
+            ['Download CV', 'CV'].map((text, i) => (
+              <ActionButton
+                key={text}
+                variant="cv"
+                href={personalInfo.cv_url}
+                external
+                label="Download CV"
+                icon={<FaDownload className="w-3.5 h-3.5" />}
+                className={i ? 'nav-cv-short' : 'nav-cv-full'}
+              >
+                {text}
+              </ActionButton>
+            ))}
+          {themeButton('nav-theme')}
+          <button
+            type="button"
+            className="race-btn race-btn--line race-btn--square nav-burger"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
+      </header>
+
+      <div id="site-menu" ref={menuRef} className={`menu ink ${open ? 'is-open' : ''}`} {...(open ? {} : { inert: '' })}>
+        {PHOTOS.map((column, side) => (
+          <div key={column[0]} className={`menu-photos menu-photos--${side ? 'right' : 'left'}`} aria-hidden="true">
+            {column.map((src) => (
+              <img key={src} src={src} alt="" loading="lazy" />
+            ))}
+          </div>
+        ))}
+
+        <nav className="menu-links" aria-label="Main">
+          {NAV_ITEMS.map(({ id, num, label }, i) => (
+            <a key={id} href={`#${id}`} onClick={(e) => go(e, id)} className="menu-link" style={{ '--n': i }}>
+              <span className="label">{num}</span>
+              <span className="impact">
+                <RollText>{label}</RollText>
+              </span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="menu-foot">
+          <div className="menu-socials">
+            {socials.map(({ key, label, href }) => (
+              <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="label">
+                <RollText>{label}</RollText>
+              </a>
+            ))}
+          </div>
+          <a href={`mailto:${personalInfo.email}`} className="label">
+            <RollText>{personalInfo.email}</RollText>
+          </a>
+          {themeButton('menu-theme')}
+        </div>
+      </div>
+    </>
   );
 };
 

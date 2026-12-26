@@ -1,16 +1,20 @@
-// Personal Information
+// Isi fallback bila Supabase tidak terjangkau. Sumbernya CV (CV_Arya_Winata_EN.pdf);
+// yang tampil di produksi diatur lewat Admin Panel.
 export const personalInfo = {
-  name: "Arya Winata",
-  roles: ["Full Stack Developer", "Student", "Web Designer", "Entrepreneur"],
-  primaryRole: "Full Stack Developer",
-  tagline: "Passionate about creating innovative web solutions",
-  description: "Saya seorang developer yang passionate dalam menciptakan solusi web yang inovatif. Mari berkolaborasi untuk mewujudkan ide-ide kreatif menjadi kenyataan digital yang menakjubkan!",
-  profileImage: "/images/gambar1.webp",
-  profileImageFallback: "https://api.dicebear.com/7.x/initials/svg?seed=AW&backgroundColor=0891b2", // Avatar fallback
-  status: "Available for projects",
-  email: "arya@example.com", // Update with your email
-  phone: "+62 xxx-xxxx-xxxx", // Update with your phone
-  location: "Indonesia",
+  name: 'Arya Winata',
+  roles: ['Full Stack Developer', 'Mobile Developer', 'Information Systems Student'],
+  primaryRole: 'Full Stack Developer',
+  tagline: 'Building full-stack web applications and AI-integrated products',
+  description:
+    'Information Systems student building full-stack web applications and AI-integrated products, from a peer-to-peer rental platform to an interactive game featuring a real-time AI-powered character.',
+  profileImage: '/images/gambar1.webp',
+  profileImageFallback: 'https://api.dicebear.com/7.x/initials/svg?seed=AW&backgroundColor=0891b2', // Avatar fallback
+  status: 'Open to work',
+  email: 'aryawinata.work@gmail.com',
+  phone: '+62 821-3754-1389',
+  location: 'Semarang, Indonesia',
+  cv_url:
+    'https://aeivkxuwmfgalaqrilan.supabase.co/storage/v1/object/public/certificates/1785266393363_CV_Arya_Winata_EN.pdf',
 };
 
 // Statistics — angka jujur skala mahasiswa (bukan klaim agensi)
@@ -20,46 +24,48 @@ export const statistics = [
   { value: 3, suffix: '+', label: 'Real Products Shipped' },
 ];
 
-// Tech-stack per kategori (dipakai About > Skills & Expertise, tanpa persentase)
-export const skillGroups = [
-  { title: 'Frontend', skills: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'GSAP'] },
-  { title: 'Backend & Data', skills: ['Supabase (PostgreSQL)', 'Sanity.io', 'Node.js'] },
-  { title: 'Design & Tools', skills: ['Figma', 'UI/UX', 'Git'] },
-  { title: 'Eksplorasi', skills: ['Google Cloud (Gemini)', 'AWS (dasar)'] },
-];
-
 // Social Media Links — fallback statis jika database belum diisi.
 // Edit lewat Admin Panel → Personal Info → Social Links agar sinkron di seluruh halaman.
 export const socialLinks = {
-  github: 'https://github.com/arya2876', // Real URL — selalu tampil
+  github: 'https://github.com/arya2876',
+  linkedin: 'https://www.linkedin.com/in/arya-winata-b142292a3/',
   // Platform lain akan tampil otomatis setelah diisi di Admin Panel
 };
 
-
-// About Me Journey
+// Bio: satu item = satu kalimat di galeri About
 export const aboutJourney = {
   paragraphs: [
-    "Saya mulai belajar programming sejak SMP dan terus mengasah kemampuan hingga sekarang. Passion saya dalam teknologi membawa saya untuk terus belajar hal-hal baru setiap harinya.",
-    "Fokus saya adalah menciptakan pengalaman web yang indah, responsif, dan user-friendly. Saya percaya bahwa desain yang baik harus memenuhi kebutuhan pengguna sambil tetap menjaga estetika."
-  ]
+    'Information Systems student at Universitas Dian Nuswantoro, learning by building real products.',
+    'From RENLE, a peer-to-peer rental platform, to a management dashboard for a rental business with two branches in Semarang.',
+    'Going deeper into AI-integrated development: how tools like Google Gemini make products smarter and more interactive.',
+    'Comfortable across the stack, from responsive interfaces to database design and cloud deployment.',
+  ],
 };
 
-// Skills with Progress
+// Skills dari CV
 export const skills = [
-  { name: 'HTML & CSS', level: 95, category: 'frontend' },
-  { name: 'JavaScript', level: 90, category: 'frontend' },
-  { name: 'React & Vue', level: 85, category: 'frontend' },
-  { name: 'UI/UX Design', level: 88, category: 'design' },
-  { name: 'Tailwind CSS', level: 92, category: 'frontend' },
-  { name: 'Node.js', level: 80, category: 'backend' },
-  { name: 'Git & GitHub', level: 87, category: 'tools' },
-  { name: 'Responsive Design', level: 93, category: 'design' },
+  { name: 'HTML', category: 'frontend' },
+  { name: 'CSS', category: 'frontend' },
+  { name: 'JavaScript', category: 'frontend' },
+  { name: 'Next.js', category: 'frontend' },
+  { name: 'React Native (Expo)', category: 'frontend' },
+  { name: 'Tailwind CSS', category: 'frontend' },
+  { name: 'GSAP', category: 'frontend' },
+  { name: 'Three.js', category: 'frontend' },
+  { name: 'PHP', category: 'backend' },
+  { name: 'MongoDB', category: 'backend' },
+  { name: 'MySQL', category: 'backend' },
+  { name: 'Google Cloud', category: 'cloud' },
+  { name: 'AWS', category: 'cloud' },
+  { name: 'Gemini API', category: 'ai' },
+  { name: 'Claude AI', category: 'ai' },
+  { name: 'Git & GitHub', category: 'tools' },
 ];
 
 // Tech Stack
 export const techStack = [
-  'HTML5', 'CSS3', 'JavaScript', 'React', 'Vue.js', 'Tailwind CSS',
-  'Node.js', 'Git', 'Figma', 'Responsive Design'
+  'HTML', 'CSS', 'JavaScript', 'PHP', 'Next.js', 'React Native', 'Tailwind CSS', 'GSAP',
+  'Three.js', 'MongoDB', 'MySQL', 'Git', 'Google Cloud', 'AWS',
 ];
 
 export default personalInfo;

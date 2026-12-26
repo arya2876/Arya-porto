@@ -1,34 +1,34 @@
-// Fallback Achievements (06) — dipakai bila data certificates dari
-// API/Supabase kosong. Ganti/isi lewat admin panel atau edit langsung.
+// Fallback Achievements — sertifikat yang tercantum di CV. Dipakai bila data
+// certificates dari Supabase kosong; daftar lengkapnya diatur di Admin Panel.
+const STORAGE = 'https://aeivkxuwmfgalaqrilan.supabase.co/storage/v1/object/public/certificates';
+
 export const achievementsFallback = [
   {
     id: 1,
-    title: 'Google Student Ambassador',
-    issuer: 'Google',
-    date: '2024 — Present',
-    category: 'community',
-    credential_url: null,
-    image: null,
+    title: 'Vibe Coding Study (#JuaraVibeCoding)',
+    issuer: 'Google Developer Groups',
+    date: 'May 2026',
+    category: 'certification',
+    credential_url: 'https://goo.gle/jvc-cert-verifier',
+    image: `${STORAGE}/1788277597452_Arya_Winata_Certificate.pdf`,
   },
   {
     id: 2,
-    // Slot sertifikat Google Cloud — ganti title/date/credential_url saat lulus
-    title: 'Google Cloud Skill Badge (slot)',
-    issuer: 'Google Cloud',
-    date: 'In progress',
-    category: 'cloud',
-    credential_url: null,
-    image: null,
+    title: 'Data Integration, Data Storage, & Data Migration',
+    issuer: 'SkillUp and Coursera',
+    date: 'Apr 2026',
+    category: 'certification',
+    credential_url: 'https://coursera.org/verify/6YE51QOYJ0B3',
+    image: `${STORAGE}/1788277643995_Coursera_6YE51QOYJ0B3.pdf`,
   },
   {
     id: 3,
-    // Slot sertifikat AWS — ganti saat tersedia
-    title: 'AWS Educate (slot)',
-    issuer: 'Amazon Web Services',
-    date: 'In progress',
-    category: 'cloud',
-    credential_url: null,
-    image: null,
+    title: 'Enterprise Systems',
+    issuer: 'University of Minnesota and Coursera',
+    date: 'Apr 2026',
+    category: 'certification',
+    credential_url: 'https://coursera.org/verify/ZZKLQ3DECLRI',
+    image: `${STORAGE}/1788277690727_Coursera_ZZKLQ3DECLRI.pdf`,
   },
 ];
 

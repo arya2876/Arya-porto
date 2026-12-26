@@ -1,138 +1,174 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaGithub, FaExternalLinkAlt, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { useMemo, useRef, useState } from 'react';
+import { FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
+import { useNavOnDark } from '../../lib/tone';
+import { useInViewOnce } from '../../hooks/useInViewOnce';
+import { useSocialLinks } from '../../hooks/useSocialLinks';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
-import Button from '../ui/Button';
-import Modal from '../ui/Modal';
-import ScrollReveal from '../ui/ScrollReveal';
-import ScrollRevealGroup from '../ui/ScrollRevealGroup';
-import BackgroundText from '../ui/BackgroundText';
-import ScrollGradientText from '../ui/ScrollGradientText';
-import SectionHeading from '../ui/SectionHeading';
-import { navNum } from '../../data/navigation';
-import ProjectCard3D from '../ui/ProjectCard3D';
-import StaggerText from '../animations/StaggerText';
-import ProjectPlaceholder from '../ui/ProjectPlaceholder';
+import ActionButton from '../fx/ActionButton';
+import Arrow from '../fx/Arrow';
+import Curve from '../fx/Curve';
+import NotchedFrame from '../fx/NotchedFrame';
+import Sheet from '../fx/Sheet';
+import Wipe from '../fx/Wipe';
+import './Portfolio.css';
 
-/**
- * Portfolio Section with filter and modal details
- */
-const Portfolio = () => {
-  const { projects, portfolioCategories: PORTFOLIO_CATEGORIES } = usePortfolioContext();
-  const [activeCategory, setActiveCategory] = useState('all');
+/** "PS Rental Dashboard" -> "PS", "RENLE" -> "R": sampul bila tidak ada gambar. */
+const initials = (title) => {
+  const words = title.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  if (words[0]?.length === 2) return words[0].toUpperCase();
+  return words.slice(0, words.length > 1 ? 2 : 1).map((word) => word[0]).join('').toUpperCase();
+};
 
-  const filteredProjects = activeCategory === 'all'
-    ? projects
-    : projects.filter((p) => p.category === activeCategory);
+const notch = (width) => ({ notchW: Math.min(width * 0.64, 250), notchH: 40, slant: 30, r: 13 });
+
+const ProjectCard = ({ project, category, order, onOpen }) => {
+  const ref = useRef(null);
+  const seen = useInViewOnce(ref);
 
   return (
-    // Root <section id="portfolio"> ada di App.jsx; tinggi natural.
-    // Aksen konten pakai ScrollReveal (toggleActions sekali jalan, BUKAN scrub).
-    <div className="section-padding relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }} />
-      </div>
-
-      <div className="container-custom relative z-10">
-        {/* Section Header - fade-up sekali saat masuk viewport */}
-        <ScrollReveal className="text-center mb-20">
-          <div>
-            <SectionHeading num={navNum('portfolio')} title="Portfolio" />
-            <span className="inline-block px-6 py-2 rounded-full bg-gradient-to-r from-primary-500/10 to-secondary-500/10 border border-primary-500/20 text-sm font-medium text-primary-500 dark:text-primary-400 mb-6">
-              MY WORKS
+    <button ref={ref} type="button" onClick={onOpen} className={`project ${seen ? 'is-seen' : ''}`} style={{ '--n': order % 3 }}>
+      <NotchedFrame
+        notch={notch}
+        label={
+          <span className="label project-label">
+            {category} <b>{project.year}</b>
+          </span>
+        }
+      >
+        <span className="project-cover">
+          {project.image ? <img src={project.image} alt="" loading="lazy" /> : <span className="serif project-initials">{initials(project.title)}</span>}
+        </span>
+        <span className="project-reveal" aria-hidden="true">
+          {project.image ? (
+            <img src={project.image} alt="" loading="lazy" />
+          ) : (
+            <span className="impact project-tags">
+              {(project.tags.length ? project.tags : project.technologies).slice(0, 4).map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
             </span>
-            <div className="mb-6">
-              <ScrollGradientText
-                as="span"
-                className="text-4xl sm:text-5xl lg:text-6xl font-display text-light-text dark:text-dark-text"
-                scrollColor="#3B82F6"
-              >
-                <StaggerText type="chars" delay={0.2} duration={0.04}>
-                  LET&apos;S EXPLORE
-                </StaggerText>
-              </ScrollGradientText>
-              <ScrollGradientText
-                as="span"
-                className="text-4xl sm:text-5xl lg:text-6xl font-display mx-4 text-light-text dark:text-dark-text"
-                scrollColor="#EC4899"
-              >
-                <StaggerText type="chars" delay={0.9} duration={0.04}>
-                  FEATURED
-                </StaggerText>
-              </ScrollGradientText>
-              <ScrollGradientText
-                as="span"
-                className="text-4xl sm:text-5xl lg:text-6xl font-display text-light-text dark:text-dark-text"
-                scrollColor="#10B981"
-              >
-                <StaggerText type="chars" delay={1.4} duration={0.04}>
-                  PROJECTS
-                </StaggerText>
-              </ScrollGradientText>
-            </div>
-            <p className="text-lg max-w-3xl mx-auto text-light-text-secondary dark:text-dark-text-secondary">
-              Featured projects showcase the breadth and depth of expertise, highlighting
-              innovative solutions and creative strategies brought to every endeavor.
-            </p>
-          </div>
-        </ScrollReveal>
+          )}
+        </span>
+      </NotchedFrame>
+      <span className="project-caption">
+        <span className="impact project-title">{project.title}</span>
+        <Arrow />
+      </span>
+      <span className="project-note">{project.description}</span>
+    </button>
+  );
+};
 
-        {/* Filter Buttons - stagger berurutan, 1 trigger untuk semua tombol */}
-        <ScrollRevealGroup stagger={0.08} className="flex flex-wrap justify-center gap-4 mb-12">
-          {PORTFOLIO_CATEGORIES.map((category) => (
-            <motion.button
-              key={category.id}
-              onClick={() => {
-                setActiveCategory(category.id);
-                setCurrentImageIndex(0);
-              }}
-              className={`px-6 py-3 rounded-lg font-medium transition-all duration-300 ${activeCategory === category.id
-                  ? 'bg-primary-500 text-white shadow-lg'
-                  : 'bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text hover:bg-primary-500/10'
-                }`}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              {category.label}
-            </motion.button>
+const Fact = ({ term, children }) =>
+  children ? (
+    <div>
+      <dt className="label">{term}</dt>
+      <dd>{children}</dd>
+    </div>
+  ) : null;
+
+/** Semua kolom proyek dari Admin Panel ditampilkan di sini. */
+const ProjectDetail = ({ project, category }) => {
+  const images = [...new Set([project.image, ...project.images].filter(Boolean))];
+  const paragraphs = (project.fullDescription || project.description || '').split('\n').filter((line) => line.trim());
+
+  return (
+    <>
+      <div className="detail-actions">
+        {project.liveUrl && project.liveUrl !== '#' && (
+          <ActionButton href={project.liveUrl} external icon={<FaExternalLinkAlt className="w-3 h-3" />}>
+            Live site
+          </ActionButton>
+        )}
+        {project.githubUrl && project.githubUrl !== '#' && (
+          <ActionButton href={project.githubUrl} external variant="line" icon={<FaGithub className="w-4 h-4" />}>
+            Source code
+          </ActionButton>
+        )}
+      </div>
+      {images.map((src) => (
+        <img key={src} src={src} alt={`Screenshot of ${project.title}`} className="detail-image" />
+      ))}
+      <div className="detail-columns">
+        <div className="detail-copy">
+          {project.fullDescription && project.description && <p className="detail-summary">{project.description}</p>}
+          {paragraphs.map((line) => (
+            <p key={line}>{line}</p>
           ))}
-        </ScrollRevealGroup>
+        </div>
+        <dl className="detail-facts">
+          <Fact term="Category">{category}</Fact>
+          <Fact term="Year">{project.year}</Fact>
+          <Fact term="Client">{project.client}</Fact>
+          <Fact term="Duration">{project.duration}</Fact>
+          <Fact term="Technologies">{project.technologies.join(', ')}</Fact>
+          <Fact term="Tags">{project.tags.join(', ')}</Fact>
+          <Fact term="Status">{project.featured ? 'Featured project' : ''}</Fact>
+        </dl>
+      </div>
+    </>
+  );
+};
 
-        {/* 3D Project Showcase Carousel - fade-up ringan */}
-        <ScrollReveal delay={0.1} className="mb-20">
-          {/* Heading ganda dihapus: cukup header section di atas + filter,
-              langsung ke kartu proyek */}
-          <div className="relative">
-            <ProjectCard3D
-              projects={filteredProjects.map(project => ({
-                title: project.title,
-                description: project.description,
-                fullDescription: project.fullDescription,
-                image: project.image,
-                hoverImage: project.hoverImage || null,
-                accentColor: project.accentColor || null,
-                placeholderVariant: project.placeholderVariant || 'code',
-                tags: project.tags,
-                technologies: project.technologies,
-                liveUrl: project.liveUrl,
-                githubUrl: project.githubUrl,
-                year: project.year,
-                client: project.client,
-                duration: project.duration,
-                category: project.category,
-                featured: project.featured,
-              }))}
-              autoRotate={false}
-            />
-          </div>
-        </ScrollReveal>
+/** Portfolio: grid kartu bertakik di atas section gelap, detail di Sheet. */
+const Portfolio = () => {
+  const ref = useRef(null);
+  const { projects, portfolioCategories } = usePortfolioContext();
+  const { github } = useSocialLinks();
+  const [active, setActive] = useState('all');
+  const [selected, setSelected] = useState(null);
+  useNavOnDark(ref);
+
+  const labels = useMemo(() => Object.fromEntries(portfolioCategories.map(({ id, label }) => [id, label])), [portfolioCategories]);
+  // Kategori kosong tidak ditawarkan sebagai filter.
+  const filters = portfolioCategories.filter(({ id }) => id === 'all' || projects.some((project) => project.category === id));
+  const visible = active === 'all' ? projects : projects.filter((project) => project.category === active);
+  const categoryOf = (project) => labels[project?.category] || project?.category;
+
+  return (
+    <div ref={ref} className="portfolio ink">
+      <Curve edge="top" />
+      <div className="shell portfolio-head">
+        <Wipe as="h2" className="impact" text={'Selected\n*Projects*'} />
+        <div>
+          <Wipe className="lead" text="Real products, from a rental platform to an AI-powered game. Open a card for the full story." />
+          {filters.length > 2 && (
+            <div className="chips portfolio-filters" role="group" aria-label="Filter projects">
+              {filters.map(({ id, label }) => (
+                <button key={id} type="button" className="chip label" aria-pressed={active === id} onClick={() => setActive(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Large Background Text - Omio Style */}
-      <BackgroundText text="PORTFOLIO" size="lg" animate={true} />
+      <div key={active} className="shell projects">
+        {visible.map((project, i) => (
+          <ProjectCard key={project.id} project={project} category={categoryOf(project)} order={i} onOpen={() => setSelected(project)} />
+        ))}
+        {github && (
+          <a href={github} target="_blank" rel="noopener noreferrer" className="project project--more" style={{ '--n': visible.length % 3 }}>
+            <NotchedFrame notch={notch} label={<span className="label project-label">GitHub</span>}>
+              <span className="project-more">
+                <FaGithub className="w-10 h-10" />
+                <span className="impact project-title">
+                  More code
+                  <br />
+                  on GitHub
+                </span>
+                <Arrow />
+              </span>
+            </NotchedFrame>
+          </a>
+        )}
+      </div>
+
+      <Sheet open={!!selected} title={selected?.title} onClose={() => setSelected(null)}>
+        {selected && <ProjectDetail project={selected} category={categoryOf(selected)} />}
+      </Sheet>
+      <Curve />
     </div>
   );
 };

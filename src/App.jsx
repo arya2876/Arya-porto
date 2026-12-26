@@ -1,11 +1,9 @@
-import { useState, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext';
 import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import Layout from './components/layout/Layout';
 import VideoLoader from './components/ui/VideoLoader';
-import SplashCursor from './components/ui/SplashCursor';
 import SmoothScrollProvider from './components/providers/SmoothScrollProvider';
 
 // Import sections directly (no lazy loading to prevent double loading).
@@ -39,29 +37,17 @@ function AppContent() {
   return (
     <SmoothScrollProvider>
       {/* Minimalist Line Reveal Video Loading Screen */}
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {isLoading && (
           <VideoLoader onFinish={finishLoading} />
         )}
       </AnimatePresence>
 
-      <SplashCursor
-        DENSITY_DISSIPATION={3}
-        VELOCITY_DISSIPATION={2.5}
-        PRESSURE={0.9}
-        CURL={15}
-        SPLAT_RADIUS={0.25}
-        SPLAT_FORCE={3500}
-        COLOR_UPDATE_SPEED={14}
-        RAINBOW_MODE={false}
-        COLOR="#3e48f2"
-      />
       <Layout>
         {NAV_ITEMS.map(({ id }) => {
           const Section = SECTION_COMPONENTS[id];
-          // Hero berdiri sendiri; section lain MENGALIR NORMAL atas→bawah
-          // dengan tinggi natural mengikuti konten (tanpa sticky/pin,
-          // tanpa h-screen) — anchor <section id> tetap di sini.
+          // Hero memasang <section id="home"> sendiri; section lain dibungkus
+          // di sini supaya anchor id-nya selalu sama dengan NAV_ITEMS.
           if (id === 'home') return <Section key={id} />;
           return (
             <section key={id} id={id} className="relative">

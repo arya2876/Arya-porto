@@ -1,0 +1,116 @@
+.contact {
+  display: grid;
+  gap: 4rem;
+  padding-block: clamp(5rem, 16vh, 10rem) clamp(6rem, 24vh, 14rem);
+}
+@media (min-width: 992px) {
+  .contact {
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+  }
+}
+.contact-info {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  min-width: 0;
+}
+.contact-details {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.5rem);
+  font-weight: 600;
+}
+.contact-details li > * {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.contact-details svg {
+  flex: none;
+  color: var(--accent);
+}
+/* Ruangnya dipesan sejak awal supaya form tidak bergeser saat Lanyard selesai dimuat. */
+.contact-lanyard {
+  min-height: 500px;
+}
+/* Di bawah 1024px lanyard (250px) dan kartu (450px) bersusun, tidak muat di 500px. */
+@media (max-width: 1023px) {
+  .contact-lanyard {
+    min-height: 724px;
+  }
+  .contact-lanyard > div {
+    height: auto;
+  }
+}
+
+/* Kolom isian bergaris bawah; garis aksen memanjang saat fokus. */
+.contact-form {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 1.9rem;
+}
+.field {
+  position: relative;
+}
+.field label {
+  color: var(--muted);
+}
+.field :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0 0.8rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--fg);
+  font-size: clamp(1.15rem, 1.5vw, 1.6rem);
+  line-height: 1.3;
+  resize: none;
+}
+.field :is(input, select, textarea):focus {
+  border-color: var(--line);
+  outline: none;
+  box-shadow: none;
+}
+.field ::placeholder {
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.field option {
+  background-color: var(--panel);
+  color: var(--fg);
+}
+.field-line {
+  display: block;
+  height: 2px;
+  margin-top: -1px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--ease);
+}
+.field:focus-within .field-line {
+  transform: none;
+}
+.field.has-error .field-line {
+  background-color: #ef4444;
+  transform: none;
+}
+.field-error {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: #ef4444;
+}
+.contact-submit {
+  width: 100%;
+  height: 4rem;
+  margin-top: 3.25rem; /* ruang untuk kucing yang muncul saat hover */
+  font-size: 1rem;
+}
+.contact-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,29 +1,17 @@
-import { motion } from 'framer-motion';
 import NavMenu from './NavMenu';
 import Footer from './Footer';
-import LineBackground from '../ui/LineBackground';
+import ContourCanvas from '../fx/ContourCanvas';
 
 /**
- * Layout Component - Wraps all pages with navbar and footer
+ * Layout Component - latar garis kontur, navbar, isi halaman, dan footer
  */
-const Layout = ({ children }) => {
-  return (
-    <div className="flex flex-col min-h-screen">
-      <LineBackground />
-      <NavMenu />
-
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="flex-grow"
-      >
-        {children}
-      </motion.main>
-      
-      <Footer />
-    </div>
-  );
-};
+const Layout = ({ children }) => (
+  <>
+    <ContourCanvas page />
+    <NavMenu />
+    <main>{children}</main>
+    <Footer />
+  </>
+);
 
 export default Layout;

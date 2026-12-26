@@ -1,72 +1,96 @@
-// Portfolio projects for Arya Winata
+// Fallback Portfolio — disalin dari CV. Tanpa `image`, kartu memakai sampul
+// yang digambar otomatis dari judulnya.
 export const projects = [
   {
     id: 1,
-    title: 'E-Commerce Website',
+    title: 'RENLE',
     category: 'web',
-    description: 'Modern online store with cart functionality',
-    fullDescription: 'Built a fully functional e-commerce website with shopping cart, product catalog, search functionality, and responsive design. Implemented using modern web technologies for optimal performance.',
-    image: '/images/Gemini_Generated_Image_15glm215glm215gl.webp',
-    // Gambar kedua yang tampil saat hover (crossfade). Demo: pakai gambar lain yang ada;
-    // ganti dengan mockup asli di public/images/projects/<slug>-hover.webp
-    hoverImage: '/images/Gemini_Generated_Image_2zmaum2zmaum2zma.webp',
-    accentColor: '#a3e635', // warna wash saat hover (lime ala Lando)
-    placeholderVariant: 'web', // Variant untuk ProjectPlaceholder jika image tidak tersedia
-    technologies: ['React', 'Tailwind CSS', 'JavaScript', 'Node.js'],
-    tags: ['React', 'Tailwind'],
-    liveUrl: '#',
-    githubUrl: '#',
+    description: 'Peer-to-peer rental platform with listing, booking and transaction flows.',
+    fullDescription:
+      'An end-to-end peer-to-peer rental ecosystem built with Next.js and Tailwind CSS, covering the listing, booking and transaction flows. Responsive, mobile-first UI on every key flow, with MongoDB as the primary database.',
+    image:
+      'https://aeivkxuwmfgalaqrilan.supabase.co/storage/v1/object/public/certificates/1788278071369_Screenshot_2026-09-01_225249.png',
+    images: [],
+    technologies: ['Next.js', 'Tailwind CSS', 'MongoDB'],
+    tags: ['P2P', 'Marketplace', 'Mobile-first'],
+    liveUrl: 'https://www.renle.id/',
+    githubUrl: '',
     featured: true,
-    year: '2024',
-    client: 'E-Commerce Client',
-    duration: '2 months',
-    images: [
-      '/images/Gemini_Generated_Image_15glm215glm215gl.webp',
-    ]
+    year: '2025',
+    client: 'Own product (Full-Stack Developer)',
+    duration: 'Sept 2025 - Present',
   },
   {
     id: 2,
-    title: 'Portfolio Website',
-    category: 'ui',
-    description: 'Creative portfolio with smooth animations',
-    fullDescription: 'Designed and developed a creative portfolio website featuring smooth animations, modern UI/UX design, and fully responsive layout. Perfect showcase for creative professionals.',
-    image: '/images/Gemini_Generated_Image_2zmaum2zmaum2zma.webp',
-    hoverImage: null, // isi dengan path gambar hover jika sudah ada
-    accentColor: '#3e48f2',
-    placeholderVariant: 'design', // Variant untuk UI/UX design
-    technologies: ['Vue.js', 'CSS3', 'JavaScript', 'GSAP'],
-    tags: ['Vue.js', 'CSS'],
-    liveUrl: '#',
-    githubUrl: '#',
+    title: 'PS Rental Dashboard',
+    category: 'web',
+    description: 'Management dashboard for a PlayStation rental business with two branches in Semarang.',
+    fullDescription:
+      'A web-based dashboard for a PlayStation rental business: booking tracking, revenue reporting and session monitoring, reducing manual record-keeping time by up to 70%. A centralized database keeps both branches in sync in real time.',
+    image: '',
+    images: [],
+    technologies: [],
+    tags: ['Booking tracking', 'Revenue reporting', 'Session monitoring'],
+    liveUrl: '',
+    githubUrl: '',
     featured: true,
-    year: '2024',
-    client: 'Creative Professional',
-    duration: '1 month',
-    images: [
-      '/images/Gemini_Generated_Image_2zmaum2zmaum2zma.webp',
-    ]
+    year: '2026',
+    client: 'PS rental, Semarang (Web Developer)',
+    duration: 'May - June 2026',
   },
   {
     id: 3,
-    title: 'Dashboard App',
-    category: 'web',
-    description: 'Analytics dashboard with real-time data',
-    fullDescription: 'Created a comprehensive analytics dashboard with real-time data visualization, interactive charts, and user-friendly interface. Built with modern frameworks for optimal performance.',
-    image: '/images/Gemini_Generated_Image_pdazn8pdazn8pdaz.webp',
-    hoverImage: null, // isi dengan path gambar hover jika sudah ada
-    accentColor: '#ec4899',
-    placeholderVariant: 'code', // Variant untuk coding project
-    technologies: ['Next.js', 'Chart.js', 'React', 'Tailwind CSS'],
-    tags: ['Next.js', 'Chart.js'],
-    liveUrl: '#',
-    githubUrl: '#',
+    title: 'Digital Wellbeing App',
+    category: 'mobile',
+    description: 'Mobile app that combines app-usage blocking with habit tracking to help reduce doomscrolling.',
+    fullDescription:
+      'An early-stage solo project in React Native and Expo. The core features are screen-time monitoring, app blocking and habit tracking, designed to help users reduce doomscrolling.',
+    image: '',
+    images: [],
+    technologies: ['React Native', 'Expo'],
+    tags: ['Mobile', 'Habit tracking', 'In progress'],
+    liveUrl: '',
+    githubUrl: '',
     featured: false,
-    year: '2024',
-    client: 'Analytics Company',
-    duration: '2 months',
-    images: [
-      '/images/Gemini_Generated_Image_pdazn8pdazn8pdaz.webp',
-    ]
+    year: '2026',
+    client: 'Own product (Mobile Developer, solo)',
+    duration: 'June 2026 - Present',
+  },
+  {
+    id: 4,
+    title: 'Kartini: Pelita di Kegelapan',
+    category: 'web',
+    description: '8-bit educational game with an NPC that answers in real time through the Google Gemini API.',
+    fullDescription:
+      "An 8-bit educational game about Kartini's fight for women's education in colonial-era Indonesia. Players hold real-time conversations with an in-game character powered by the Google Gemini API. Submitted for the Google Gemini Arena challenge.",
+    image: '',
+    images: [],
+    technologies: ['Google Gemini API'],
+    tags: ['Game', 'AI character', 'Education'],
+    liveUrl: '',
+    githubUrl: '',
+    featured: false,
+    year: '2025',
+    client: 'Google Gemini Arena (Developer)',
+    duration: 'Dec 2025',
+  },
+  {
+    id: 5,
+    title: 'Interactive Portfolio',
+    category: 'ui',
+    description: 'Portfolio website with 3D particles, a magnetic cursor and smooth scrolling.',
+    fullDescription:
+      'An interactive portfolio submitted for the Google Gemini Arena challenge: 3D particle animation with GSAP and Three.js, a custom magnetic cursor, Lenis smooth scrolling and optimized asset loading.',
+    image: '',
+    images: [],
+    technologies: ['GSAP', 'Three.js', 'Lenis'],
+    tags: ['Animation', '3D', 'Performance'],
+    liveUrl: 'https://arya-porto.vercel.app',
+    githubUrl: '',
+    featured: false,
+    year: '2025',
+    client: 'Google Gemini Arena (Frontend Developer)',
+    duration: 'Dec 2025',
   },
 ];
 

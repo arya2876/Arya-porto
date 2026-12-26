@@ -1,0 +1,167 @@
+.experience {
+  padding-bottom: clamp(8rem, 26vh, 16rem);
+}
+
+/* --- Potret terbelah ------------------------------------------------------ */
+.split-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .split {
+    height: 250svh;
+  }
+  .split-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+.split-portraits {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.split-half {
+  --h: 156svh;
+  position: absolute;
+  top: 12svh;
+  left: calc(50% - var(--h) * 0.31378);
+  width: calc(var(--h) * 0.62757); /* 1284 / 2046 */
+  max-width: none;
+  height: var(--h);
+}
+.split-half--left {
+  clip-path: inset(0 50% 0 0);
+}
+.split-half--right {
+  clip-path: inset(0 0 0 50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .split-half--left {
+    clip-path: none;
+    transform: translateX(-45vw);
+  }
+  .split-half--right {
+    clip-path: none;
+    transform: translateX(45vw);
+  }
+}
+
+.split-columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  gap: clamp(1rem, 3vw, 3.5rem);
+  padding-top: 8svh;
+}
+.split-column {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1.35rem;
+}
+.split-column--left {
+  justify-items: end;
+  text-align: right;
+}
+.split-title {
+  position: relative;
+  margin-bottom: 1.6rem;
+}
+.split-title .impact {
+  position: relative;
+  font-size: clamp(2.1rem, 4.7vw, 5.75rem);
+}
+.split-swoosh {
+  position: absolute;
+  top: calc(100% + 0.1rem);
+  right: 0;
+  width: 100%;
+}
+.split-text {
+  max-width: 17rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+/* Layar kecil: potret di atas, teks di bawahnya. */
+@media (max-width: 991px) {
+  .split-portraits {
+    inset: 0 0 auto;
+    height: 58svh;
+    border-bottom: 1px solid var(--line);
+  }
+  .split-half {
+    --h: 86svh;
+    top: 11svh;
+  }
+  .split-columns {
+    top: 58svh;
+    align-content: start;
+    gap: 1rem;
+    padding: clamp(1.25rem, 4svh, 3rem) var(--gutter) 0;
+  }
+  .split-title .impact {
+    font-size: min(7vw, 4rem);
+  }
+  .split-text {
+    max-width: 14rem;
+    font-size: clamp(0.875rem, 1.9vw, 1.1rem);
+  }
+}
+
+/* --- Isi baris ------------------------------------------------------------ */
+.row-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.7s var(--ease);
+}
+.row-body > div {
+  overflow: hidden;
+}
+.row.is-open .row-body {
+  grid-template-rows: 1fr;
+}
+.row-detail {
+  display: grid;
+  gap: 1.75rem;
+  padding: 2rem var(--gutter) 2.5rem;
+}
+@media (min-width: 992px) {
+  .row-detail {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding-left: calc(13vw + var(--gutter) + 1.5rem);
+  }
+}
+.row-now {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.35rem;
+  background-color: var(--hot);
+  color: #ffffff;
+}
+.row-points {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+.row-points li {
+  position: relative;
+  padding-left: 1.25rem;
+  line-height: 1.45;
+}
+.row-points li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: var(--accent);
+}

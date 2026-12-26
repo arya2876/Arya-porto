@@ -1,57 +1,58 @@
 import { useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { setLenis } from '../../utils/smoothScroll';
+import Lenis from 'lenis';
+import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion';
+import { getLenis, setLenis } from '../../utils/smoothScroll';
+import { useLoading } from '../../context/LoadingContext';
 
 /**
  * SmoothScrollProvider - global Lenis smooth scrolling, synced with GSAP's
  * ScrollTrigger so scroll-driven animations stay in step with the lerped
- * scroll position. Vite renders client-side only, so no SSR guard is needed
- * beyond running inside useEffect.
+ * scroll position. With prefers-reduced-motion native scrolling is kept.
  */
 const SmoothScrollProvider = ({ children }) => {
+  const { isLoading } = useLoading();
+
   useEffect(() => {
-    // Respect prefers-reduced-motion: keep native scrolling entirely.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return undefined;
-    }
+    if (prefersReducedMotion()) return undefined;
 
-    let lenis;
-    let tickerFn;
-    let gsapRef;
-    let cancelled = false;
+    // Touch stays native (syncTouch defaults to false) to avoid mobile jank.
+    const lenis = new Lenis({ duration: 1.1 });
+    setLenis(lenis);
+    lenis.on('scroll', ScrollTrigger.update);
 
-    // Dynamic imports keep gsap/lenis out of the critical bundle path.
-    (async () => {
-      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
-        import('lenis'),
-        import('gsap'),
-        import('gsap/ScrollTrigger'),
-      ]);
-      if (cancelled) return;
-
-      gsap.registerPlugin(ScrollTrigger);
-      gsapRef = gsap;
-
-      lenis = new Lenis({
-        duration: 1.1,
-        // Touch stays native (syncTouch defaults to false) to avoid mobile jank.
-      });
-      setLenis(lenis);
-
-      // Keep ScrollTrigger positions in sync with Lenis' virtual scroll.
-      lenis.on('scroll', ScrollTrigger.update);
-
-      // Drive Lenis from GSAP's ticker: one shared rAF loop for both.
-      tickerFn = (time) => lenis.raf(time * 1000);
-      gsap.ticker.add(tickerFn);
-      gsap.ticker.lagSmoothing(0);
-    })();
+    // Drive Lenis from GSAP's ticker: one shared rAF loop for both.
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelled = true;
-      if (tickerFn && gsapRef) gsapRef.ticker.remove(tickerFn);
-      if (lenis) lenis.destroy();
+      gsap.ticker.remove(tick);
+      lenis.destroy();
       setLenis(null);
+    };
+  }, []);
+
+  // Halaman tidak ikut bergeser di balik layar loading.
+  useEffect(() => {
+    if (isLoading) getLenis()?.stop();
+    else getLenis()?.start();
+  }, [isLoading]);
+
+  // Tinggi halaman bisa berubah (data Supabase tiba, baris dibuka, filter):
+  // hitung ulang posisi semua ScrollTrigger sesudahnya.
+  useEffect(() => {
+    const refresh = gsap.delayedCall(0.2, () => ScrollTrigger.refresh()).pause();
+    let height = document.body.offsetHeight;
+    const observer = new ResizeObserver(() => {
+      if (document.body.offsetHeight === height) return;
+      height = document.body.offsetHeight;
+      refresh.restart(true);
+    });
+    observer.observe(document.body);
+    return () => {
+      observer.disconnect();
+      refresh.kill();
     };
   }, []);
 

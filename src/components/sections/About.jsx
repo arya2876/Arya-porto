@@ -1,122 +1,131 @@
-import { motion } from 'framer-motion';
-import Card from '../ui/Card';
-import SkillsLoop from '../ui/SkillsLoop';
-import SlideIn from '../animations/SlideIn';
-import ScrollGradientText from '../ui/ScrollGradientText';
-import SectionHeading from '../ui/SectionHeading';
-import { navNum } from '../../data/navigation';
-import StaggerText from '../animations/StaggerText';
-import GlassmorphismSlide from '../animations/GlassmorphismSlide';
+import { useRef } from 'react';
+import { journeyPhotos, journeyStat, skillsIntro, statement } from '../../data/story';
+import { SIGNATURE, SKILLS_WORD } from '../../lib/strokes';
+import { gsap, useMotion } from '../../lib/motion';
+import { setTone, useTone } from '../../lib/tone';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
-import { skillGroups as staticSkillGroups } from '../../data/personalInfo';
+import SkillsLoop from '../ui/SkillsLoop';
+import Strokes from '../fx/Strokes';
+import Wipe from '../fx/Wipe';
+import './About.css';
 
-/**
- * About Section — data dari Supabase (personalInfo.about_paragraphs + skills)
- * Fallback ke teks statis jika database kosong.
- */
-const About = () => {
-  const { personalInfo, aboutJourney, skills } = usePortfolioContext();
-
-  // Bio paragraphs: dari DB (about_paragraphs) atau fallback statis
-  const paragraphs = aboutJourney?.paragraphs?.length
-    ? aboutJourney.paragraphs
-    : [
-        'Saya mahasiswa Sistem Informasi di UDINUS Semarang yang fokus pada full-stack web development dan UI/UX. Saya belajar dengan cara membangun produk nyata — dari sistem billing rental PlayStation sampai platform rental antar-mahasiswa.',
-        'Berangkat dari Jepara, saya punya ketertarikan kuat pada transformasi digital untuk UMKM daerah: membawa layanan web modern ke bisnis yang belum tersentuh teknologi. Saya juga aktif sebagai Google Student Ambassador di kampus.',
-        'Pendekatan saya sederhana: bangun bertahap dan iteratif, dengan arsitektur yang benar sejak awal — supaya produk mudah tumbuh tanpa harus ditulis ulang.',
-      ];
-
-  // Skills: dari DB (skills per kategori) atau fallback statis
-  // Konversi dari flat array [{name, level, category}] ke [{title, skills:[]}]
-  const skillGroupsFromDB = skills?.length
-    ? Object.entries(
-        skills.reduce((acc, s) => {
-          const cat = s.category || 'other';
-          if (!acc[cat]) acc[cat] = [];
-          acc[cat].push(s.name);
-          return acc;
-        }, {})
-      ).map(([cat, items]) => ({
-        title: cat.charAt(0).toUpperCase() + cat.slice(1),
-        skills: items,
-      }))
-    : null;
-
-  const skillGroups = skillGroupsFromDB || staticSkillGroups;
+/** Pernyataan besar yang dibuka baris demi baris. */
+const Statement = () => {
+  const ref = useRef(null);
+  const { personalInfo } = usePortfolioContext();
+  useTone(ref, 'deep');
 
   return (
-    <div className="section-padding relative overflow-hidden">
-      {/* Decorative Elements */}
-      <div className="absolute top-20 right-20 w-72 h-72 bg-primary-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary-500/10 rounded-full blur-3xl" />
+    <div ref={ref} className="statement shell tone-deep">
+      <img src="/logo-aw.svg" alt="" className="statement-mark" />
+      <Wipe className="label" align="center" text={`${personalInfo.status}, ${personalInfo.location}`} />
+      <Wipe as="h2" className="impact impact--xl" align="center" color="var(--hot)" text={statement} />
+    </div>
+  );
+};
 
-      <div className="container-custom relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-20">
-          <div data-reveal="up" className="flex flex-col items-center">
-            <SectionHeading num={navNum('about')} title="About" />
-            <motion.span
-              className="inline-block px-6 py-2 rounded-full bg-gradient-to-r from-primary-500/10 to-secondary-500/10 border border-primary-500/20 text-sm font-medium text-primary-500 dark:text-primary-400 mb-6"
-              whileHover={{ scale: 1.05 }}
-              transition={{ type: 'spring', stiffness: 400 }}
-            >
-              GET TO KNOW ME
-            </motion.span>
-            <ScrollGradientText
-              as="h2"
-              className="text-4xl sm:text-5xl lg:text-6xl font-display mb-6 text-light-text dark:text-dark-text"
-              scrollColor="#8B5CF6"
-            >
-              <StaggerText type="chars" delay={0.2} duration={0.05}>
-                HELLO PEOPLE&apos;S
-              </StaggerText>
-            </ScrollGradientText>
-          </div>
-          <div data-reveal="up">
-            <p className="text-lg max-w-3xl mx-auto text-light-text-secondary dark:text-dark-text-secondary">
-              {personalInfo?.description ||
-                'A passionate digital creator combining creativity, strategic thinking, and technical excellence to bring visions into reality.'}
-            </p>
-          </div>
-        </div>
+/** Foto berbingkai: gambarnya sedikit lebih lebar supaya bisa bergeser (parallax). */
+const Shot = ({ photo, name, duo = false, children }) => (
+  <figure className={`shot shot--${name} ${duo ? 'shot--duo' : ''}`}>
+    <Wipe as="figcaption" className="label" text={photo.caption} />
+    <div className="shot-frame">
+      <div className="shot-shift">
+        <img src={photo.src} alt="" loading="lazy" style={{ objectPosition: photo.focus, transformOrigin: photo.focus, scale: `${photo.zoom}` }} />
+      </div>
+    </div>
+    {children}
+  </figure>
+);
 
-        <div data-reveal="up" className="grid lg:grid-cols-2 gap-12 mb-16">
-          {/* Journey & Bio */}
-          <GlassmorphismSlide direction="left" delay={0.2}>
-            <SlideIn direction="left">
-              <Card className="h-full">
-                <h3 className="text-2xl font-bold font-display mb-6 text-gradient">
-                  My Journey
-                </h3>
-                <div className="space-y-4 text-light-text-secondary dark:text-dark-text-secondary">
-                  {paragraphs.map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
-              </Card>
-            </SlideIn>
-          </GlassmorphismSlide>
+const Callout = ({ text, slot }) =>
+  text ? (
+    <div className={`callout callout--${slot}`}>
+      <Wipe className="serif" text={text} />
+      <Strokes auto delay={0.6} shape={SIGNATURE} className="callout-sign" />
+    </div>
+  ) : null;
 
-          {/* Skills */}
-          <GlassmorphismSlide direction="right" delay={0.4}>
-            <SlideIn direction="right">
-              <Card className="h-full flex flex-col justify-between">
-                <div>
-                  <h3 className="text-2xl font-bold font-display mb-2 text-gradient">
-                    Skills &amp; Expertise
-                  </h3>
-                  <p className="text-xs text-light-text-secondary dark:text-dark-text-secondary mb-5">
-                    Tech stack &amp; creative ecosystem powering modern digital solutions
-                  </p>
-                </div>
-                <SkillsLoop />
-              </Card>
-            </SlideIn>
-          </GlassmorphismSlide>
+/**
+ * Galeri yang bergeser ke samping selama halaman di-scroll ke bawah, sementara
+ * latarnya berubah dari gelap ke terang. Di layar kecil: tumpukan vertikal.
+ */
+const Journey = () => {
+  const ref = useRef(null);
+  const { aboutJourney, projects } = usePortfolioContext();
+  const [first, second, third, ...rest] = aboutJourney.paragraphs;
+  const showcase = projects.find((project) => project.image);
+
+  useMotion(ref, ({ desktop }) => {
+    const track = ref.current;
+    const rail = track.querySelector('.journey-rail');
+    const timeline = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: track,
+        start: desktop ? 'top top' : 'top bottom',
+        end: desktop ? 'bottom bottom' : 'bottom top',
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => self.isActive && setTone(self.progress > 0.4 ? 'base' : 'deep'),
+      },
+    });
+
+    if (desktop) timeline.to(rail, { x: () => window.innerWidth - rail.offsetWidth }, 0);
+    timeline.fromTo('.shot-shift', { xPercent: desktop ? -12 : 0, yPercent: desktop ? 0 : -8 }, { xPercent: 0, yPercent: 0 }, 0);
+  }, []);
+
+  return (
+    <div ref={ref} className="journey toned">
+      <div className="journey-stage">
+        <div className="journey-rail">
+          <Shot name="student" photo={journeyPhotos.student} />
+          <Shot name="semarang" photo={journeyPhotos.semarang} duo />
+          <Callout slot="1" text={first} />
+          <Shot name="developer" photo={journeyPhotos.developer} />
+          <Shot name="face" photo={journeyPhotos.face} duo />
+          <Shot name="helmet" photo={journeyPhotos.helmet}>
+            <div className="shot-stat">
+              <span className="impact">{journeyStat.value}</span>
+              <span className="label">{journeyStat.label}</span>
+            </div>
+          </Shot>
+          <Callout slot="2" text={second} />
+          <Shot name="suit" photo={journeyPhotos.suit} />
+          <Callout slot="3" text={third} />
+          {showcase && (
+            <Shot name="work" photo={{ src: showcase.image, caption: showcase.title, focus: '50% 0%', zoom: 1 }} />
+          )}
+          <Callout slot="4" text={rest.join(' ')} />
         </div>
       </div>
     </div>
   );
 };
+
+/** Tulisan tangan raksasa "Skills" di belakang logo yang berjalan. */
+const Skills = () => {
+  const ref = useRef(null);
+  useTone(ref, 'base');
+
+  return (
+    <div ref={ref} className="skills">
+      <Strokes auto duration={2.6} shape={SKILLS_WORD} className="skills-word" />
+      <div className="shell skills-head">
+        <Wipe as="h2" className="impact" text={'Skills\n*& tools*'} />
+        <Wipe className="lead" text={skillsIntro} />
+      </div>
+      <SkillsLoop />
+    </div>
+  );
+};
+
+/** About Section: pernyataan, galeri perjalanan, lalu skill. */
+const About = () => (
+  <>
+    <Statement />
+    <Journey />
+    <Skills />
+  </>
+);
 
 export default About;

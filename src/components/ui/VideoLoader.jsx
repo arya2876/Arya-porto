@@ -74,9 +74,9 @@ const VideoLoader = ({ onFinish }) => {
   return (
     <motion.div
       className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#000000] select-none overflow-hidden cursor-default"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.03 }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ clipPath: 'ellipse(150% 130% at 50% 0%)' }}
+      exit={{ clipPath: 'ellipse(150% 0% at 50% 0%)' }}
+      transition={{ duration: 0.95, ease: [0.65, 0.05, 0, 1] }}
     >
       {/* Ambient background glow behind the logo */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -87,7 +87,7 @@ const VideoLoader = ({ onFinish }) => {
       <div className="relative z-10 w-full max-w-4xl px-4 flex flex-col items-center justify-center">
         <video
           ref={videoRef}
-          className={`w-full max-h-[65vh] object-contain transition-opacity duration-500 ${isReady ? 'opacity-100' : 'opacity-0'
+          className={`w-full aspect-video max-h-[65vh] object-contain transition-opacity duration-500 ${isReady ? 'opacity-100' : 'opacity-0'
             }`}
           autoPlay
           muted

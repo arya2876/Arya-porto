@@ -1,118 +1,109 @@
-import { useState } from 'react';
-import { FaPaperPlane, FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { FaEnvelope, FaMapMarkerAlt, FaPaperPlane, FaPhone } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import Card from '../ui/Card';
-import Button from '../ui/Button';
-import CatPawButton from '../ui/CatPawButton';
-import FadeIn from '../animations/FadeIn';
-import ScrollGradientText from '../ui/ScrollGradientText';
-import SectionHeading from '../ui/SectionHeading';
-import { navNum } from '../../data/navigation';
-import Lanyard from '../ui/Lanyard';
+import { useTone } from '../../lib/tone';
+import { useInViewOnce } from '../../hooks/useInViewOnce';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
+import CatPawButton from '../ui/CatPawButton';
+import RollText from '../fx/RollText';
+import Wipe from '../fx/Wipe';
+import './Contact.css';
+
+// Three.js + fisika lanyard berat: baru diunduh saat section ini mendekat.
+const Lanyard = lazy(() => import('../ui/Lanyard'));
+
+const EMPTY_FORM = {
+  name: '',
+  email: '',
+  projectType: '',
+  subject: '',
+  message: '',
+  website: '', // honeypot anti-bot, tidak pernah tampil ke user
+};
+
+const PROJECT_TYPES = [
+  ['web-development', 'Web Development'],
+  ['ui-ux-design', 'UI/UX Design'],
+  ['mobile-responsive', 'Mobile'],
+  ['consultation', 'Consultation'],
+  ['other', 'Other'],
+];
+
+const validate = (form) => {
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Name is required';
+  if (!form.email.trim()) errors.email = 'Email is required';
+  else if (!/\S+@\S+\.\S+/.test(form.email)) errors.email = 'Email is invalid';
+  if (!form.projectType) errors.projectType = 'Please select a project type';
+  if (!form.subject.trim()) errors.subject = 'Subject is required';
+  if (!form.message.trim()) errors.message = 'Message is required';
+  else if (form.message.trim().length < 10) errors.message = 'Message must be at least 10 characters';
+  return errors;
+};
+
+const Field = ({ name, label, error, as: Control = 'input', children, ...rest }) => (
+  <div className={`field ${error ? 'has-error' : ''} ${Control === 'input' ? '' : `field--${Control}`}`}>
+    <label htmlFor={name} className="label">
+      {label}
+    </label>
+    <Control id={name} name={name} aria-invalid={!!error} aria-describedby={error ? `${name}-error` : undefined} {...rest}>
+      {children}
+    </Control>
+    <span className="field-line" />
+    {error && (
+      <p id={`${name}-error`} className="field-error">
+        {error}
+      </p>
+    )}
+  </div>
+);
 
 /**
- * Contact Section with form and contact information
- * Email, phone, location dari Supabase (personal_info table)
+ * Contact: form + lanyard. Email, telepon, dan lokasi dari Supabase (personal_info).
  */
 const Contact = () => {
+  const ref = useRef(null);
+  const lanyardRef = useRef(null);
   const { personalInfo } = usePortfolioContext();
-  const contactEmail = personalInfo?.email || 'arya@example.com';
-  const contactPhone = personalInfo?.phone || '';
-  const contactLocation = personalInfo?.location || 'Indonesia';
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    projectType: '',
-    subject: '',
-    message: '',
-    website: '', // honeypot anti-bot, tidak pernah tampil ke user
-  });
+  const nearLanyard = useInViewOnce(lanyardRef, '1500px 0px');
+  const [form, setForm] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  useTone(ref, 'base');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
-  };
-
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Name is required';
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
-    }
-
-    if (!formData.projectType) {
-      newErrors.projectType = 'Please select a project type';
-    }
-
-    if (!formData.subject.trim()) {
-      newErrors.subject = 'Subject is required';
-    }
-
-    if (!formData.message.trim()) {
-      newErrors.message = 'Message is required';
-    } else if (formData.message.trim().length < 10) {
-      newErrors.message = 'Message must be at least 10 characters';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    const found = validate(form);
+    setErrors(found);
+    const [firstError] = Object.keys(found);
+    if (firstError) {
       toast.error('Please fix the errors in the form');
+      e.currentTarget.elements[firstError].focus();
       return;
     }
 
     setIsSubmitting(true);
-
     try {
       // Simpan ke Supabase (tabel contact_messages) lewat serverless API —
       // validasi + honeypot + rate limit dilakukan di server (api/contact.js).
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          projectType: formData.projectType,
-          subject: formData.subject,
-          message: formData.message,
-          website: formData.website || '', // honeypot — manusia tidak mengisinya
-        }),
+        body: JSON.stringify(form),
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(body.error || 'Failed to send message');
-      }
+      if (!res.ok) throw new Error(body.error || 'Failed to send message');
 
-      toast.success('Message sent successfully! I\'ll get back to you soon.');
-      
-      // Reset form
-      setFormData({
-        name: '',
-        email: '',
-        projectType: '',
-        subject: '',
-        message: '',
-      });
+      toast.success("Message sent successfully! I'll get back to you soon.");
+      setForm(EMPTY_FORM);
     } catch (error) {
       console.error('Error sending message:', error);
       toast.error('Failed to send message. Please try again or contact me directly.');
@@ -121,251 +112,65 @@ const Contact = () => {
     }
   };
 
+  const field = (name) => ({ name, value: form[name], onChange: handleChange, error: errors[name] });
+
+  const details = [
+    personalInfo.email && { icon: FaEnvelope, text: personalInfo.email, href: `mailto:${personalInfo.email}` },
+    personalInfo.phone && { icon: FaPhone, text: personalInfo.phone, href: `tel:${personalInfo.phone.replace(/[^\d+]/g, '')}` },
+    personalInfo.location && { icon: FaMapMarkerAlt, text: personalInfo.location },
+  ].filter(Boolean);
+
   return (
-    <div className="section-padding">
-      <div className="container-custom">
-        {/* Section Header */}
-        <FadeIn className="text-center mb-16">
-          <SectionHeading num={navNum('contact')} title="Contact" />
-          <ScrollGradientText
-            as="h2"
-            className="text-4xl sm:text-5xl lg:text-6xl font-display mb-4 text-light-text dark:text-dark-text"
-            scrollColor="#10B981"
-          >
-            GET IN TOUCH
-          </ScrollGradientText>
-          <p className="section-subtitle">
-            Have a project in mind? Let&apos;s work together to bring your ideas to life
-          </p>
-        </FadeIn>
-
-        <div className="grid lg:grid-cols-5 gap-12">
-          {/* Contact Information with Lanyard */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Lanyard Card */}
-            <FadeIn direction="left">
-              <Lanyard />
-            </FadeIn>
-
-            {/* Contact Details from DB */}
-            <FadeIn direction="left" delay={0.2}>
-              <div className="space-y-3">
-                {contactEmail && (
-                  <a
-                    href={`mailto:${contactEmail}`}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-light-card dark:bg-dark-card border border-light-border dark:border-dark-border hover:border-primary-500/50 transition-all group"
-                  >
-                    <div className="p-2 rounded-lg bg-primary-500/10 text-primary-500 group-hover:bg-primary-500 group-hover:text-white transition-all">
-                      <FaEnvelope className="w-4 h-4" />
-                    </div>
-                    <span className="text-sm text-light-text dark:text-dark-text group-hover:text-primary-500 transition-colors">
-                      {contactEmail}
-                    </span>
-                  </a>
-                )}
-                {contactPhone && (
-                  <a
-                    href={`tel:${contactPhone}`}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-light-card dark:bg-dark-card border border-light-border dark:border-dark-border hover:border-secondary-500/50 transition-all group"
-                  >
-                    <div className="p-2 rounded-lg bg-secondary-500/10 text-secondary-500 group-hover:bg-secondary-500 group-hover:text-white transition-all">
-                      <FaPhone className="w-4 h-4" />
-                    </div>
-                    <span className="text-sm text-light-text dark:text-dark-text">
-                      {contactPhone}
-                    </span>
-                  </a>
-                )}
-                {contactLocation && (
-                  <div className="flex items-center gap-3 p-4 rounded-xl bg-light-card dark:bg-dark-card border border-light-border dark:border-dark-border">
-                    <div className="p-2 rounded-lg bg-yellow-500/10 text-yellow-500">
-                      <FaMapMarkerAlt className="w-4 h-4" />
-                    </div>
-                    <span className="text-sm text-light-text dark:text-dark-text">
-                      {contactLocation}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </FadeIn>
-          </div>
-
-          {/* Contact Form */}
-          <div className="lg:col-span-3">
-            <FadeIn direction="right">
-              <Card className="p-8">
-                <h3 className="text-2xl font-bold font-display text-gradient mb-6">
-                  Send Me a Message
-                </h3>
-
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* Honeypot anti-bot: tersembunyi dari manusia, diisi bot */}
-                  <input
-                    type="text"
-                    name="website"
-                    value={formData.website}
-                    onChange={handleChange}
-                    tabIndex={-1}
-                    autoComplete="off"
-                    aria-hidden="true"
-                    style={{ position: 'absolute', left: '-9999px', height: 0, width: 0, opacity: 0 }}
-                  />
-                  {/* Name */}
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block text-sm font-medium text-light-text dark:text-dark-text mb-2"
-                    >
-                      Name *
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      className={`input ${errors.name ? 'border-red-500' : ''}`}
-                      placeholder="Your name"
-                    />
-                    {errors.name && (
-                      <p className="mt-1 text-sm text-red-500">{errors.name}</p>
-                    )}
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block text-sm font-medium text-light-text dark:text-dark-text mb-2"
-                    >
-                      Email *
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className={`input ${errors.email ? 'border-red-500' : ''}`}
-                      placeholder="your.email@example.com"
-                    />
-                    {errors.email && (
-                      <p className="mt-1 text-sm text-red-500">{errors.email}</p>
-                    )}
-                  </div>
-
-                  {/* Project Type */}
-                  <div>
-                    <label
-                      htmlFor="projectType"
-                      className="block text-sm font-medium text-light-text dark:text-dark-text mb-2"
-                    >
-                      Project Type *
-                    </label>
-                    <select
-                      id="projectType"
-                      name="projectType"
-                      value={formData.projectType}
-                      onChange={handleChange}
-                      className={`input ${errors.projectType ? 'border-red-500' : ''}`}
-                    >
-                      <option value="">Select project type</option>
-                      <option value="web-development">Web Development</option>
-                      <option value="ui-ux-design">UI/UX Design</option>
-                      <option value="mobile-responsive">Mobile Responsive</option>
-                      <option value="consultation">Consultation</option>
-                      <option value="other">Other</option>
-                    </select>
-                    {errors.projectType && (
-                      <p className="mt-1 text-sm text-red-500">{errors.projectType}</p>
-                    )}
-                  </div>
-
-                  {/* Subject */}
-                  <div>
-                    <label
-                      htmlFor="subject"
-                      className="block text-sm font-medium text-light-text dark:text-dark-text mb-2"
-                    >
-                      Subject *
-                    </label>
-                    <input
-                      type="text"
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      className={`input ${errors.subject ? 'border-red-500' : ''}`}
-                      placeholder="What is this about?"
-                    />
-                    {errors.subject && (
-                      <p className="mt-1 text-sm text-red-500">{errors.subject}</p>
-                    )}
-                  </div>
-
-                  {/* Message */}
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-medium text-light-text dark:text-dark-text mb-2"
-                    >
-                      Message *
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      rows={6}
-                      className={`input resize-none ${errors.message ? 'border-red-500' : ''}`}
-                      placeholder="Tell me about your project..."
-                    />
-                    {errors.message && (
-                      <p className="mt-1 text-sm text-red-500">{errors.message}</p>
-                    )}
-                  </div>
-
-                  {/* Submit Button */}
-                  <CatPawButton
-                    type="submit"
-                    className="w-full px-8 py-4 text-lg font-medium rounded-lg bg-gradient-to-r from-primary-500 to-secondary-500 text-white shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                    icon={!isSubmitting ? FaPaperPlane : undefined}
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <svg
-                          className="animate-spin -ml-1 mr-3 h-5 w-5"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                        </svg>
-                        Sending...
-                      </>
-                    ) : (
-                      'Send Message'
-                    )}
-                  </CatPawButton>
-                </form>
-              </Card>
-            </FadeIn>
-          </div>
+    <div ref={ref} className="contact shell">
+      <div className="contact-info">
+        <Wipe as="h2" className="impact" text={'Get in\n*touch*'} />
+        <Wipe className="lead" text="Have a project in mind? Let's work together to bring your ideas to life." />
+        <ul className="contact-details">
+          {details.map(({ icon: Icon, text, href }) => {
+            const content = (
+              <>
+                <Icon className="w-4 h-4" />
+                {href ? <RollText>{text}</RollText> : <span>{text}</span>}
+              </>
+            );
+            return <li key={text}>{href ? <a href={href}>{content}</a> : <span>{content}</span>}</li>;
+          })}
+        </ul>
+        <div ref={lanyardRef} className="contact-lanyard">
+          <Suspense fallback={null}>{nearLanyard && <Lanyard fov={15} />}</Suspense>
         </div>
       </div>
 
-      {/* Toast Container */}
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        closeOnClick
-        pauseOnHover
-        draggable
-        theme="colored"
-      />
+      <form onSubmit={handleSubmit} className="contact-form" noValidate>
+        {/* Honeypot anti-bot: tersembunyi dari manusia, diisi bot */}
+        <input
+          type="text"
+          name="website"
+          value={form.website}
+          onChange={handleChange}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          style={{ position: 'absolute', left: '-9999px', height: 0, width: 0, opacity: 0 }}
+        />
+        <Field label="Name" type="text" autoComplete="name" placeholder="Your name" {...field('name')} />
+        <Field label="Email" type="email" autoComplete="email" placeholder="your.email@example.com" {...field('email')} />
+        <Field as="select" label="Project type" {...field('projectType')}>
+          <option value="">Select project type</option>
+          {PROJECT_TYPES.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </Field>
+        <Field label="Subject" type="text" placeholder="What is this about?" {...field('subject')} />
+        <Field as="textarea" label="Message" rows={5} placeholder="Tell me about your project..." {...field('message')} />
+        <CatPawButton type="submit" className="race-btn contact-submit" icon={isSubmitting ? undefined : FaPaperPlane} disabled={isSubmitting}>
+          {isSubmitting ? 'Sending...' : 'Send message'}
+        </CatPawButton>
+      </form>
+
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover draggable theme="colored" />
     </div>
   );
 };

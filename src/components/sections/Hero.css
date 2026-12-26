@@ -1,0 +1,268 @@
+.hero {
+  position: relative;
+}
+.hero-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 33rem;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    height: 260svh;
+  }
+  .hero-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* Dua baris teks yang melintas di belakang kartu. */
+.hero-rows {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  font-size: max(3.4rem, 7.6vw);
+  line-height: 0.95;
+  white-space: nowrap;
+  text-transform: uppercase;
+  transform: translateY(-50%);
+}
+.hero-row {
+  display: flex;
+  width: max-content;
+  font-family: var(--font-impact);
+  font-weight: 700;
+  font-stretch: 93%;
+  letter-spacing: -0.035em;
+}
+.hero-row span::after {
+  content: '';
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin: 0 0.35em 0.24em;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+.hero-row:first-child {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--hot);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rows,
+  .hero-sign {
+    display: none;
+  }
+}
+
+.hero-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#64748b, #334155);
+  opacity: 0;
+}
+
+/* Foto dipasang lebih tinggi dari layar: kepala besar, badan terpotong bawah. */
+.hero-portrait {
+  --w: min(116svh, 175vw);
+  position: absolute;
+  top: max(9svh, 4.25rem);
+  bottom: 0;
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+}
+@media (max-width: 991px) {
+  .hero-portrait {
+    top: max(13svh, 5.5rem);
+  }
+}
+
+.helmet {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(14%);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 1.3s var(--ease);
+}
+.hero.is-in .helmet {
+  opacity: 1;
+  transform: none;
+}
+.helmet img,
+.helmet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.helmet img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* opacity (bukan visibility) supaya alt fotonya tetap terbaca. */
+.helmet.is-live img {
+  opacity: 0;
+}
+.helmet:not(.is-live) img {
+  filter: grayscale(var(--gray, 0));
+}
+.helmet-on {
+  clip-path: circle(0% at 50% 12%);
+  transition: clip-path 0.9s var(--ease);
+}
+.helmet:hover .helmet-on {
+  clip-path: circle(14% at 50% 16%);
+}
+.helmet.is-locked .helmet-on {
+  clip-path: circle(150% at 50% 12%);
+}
+.helmet-toggle {
+  position: absolute;
+  inset: 0 22% 25%;
+  z-index: 1;
+  cursor: pointer;
+}
+.helmet-toggle:focus-visible {
+  border-radius: 2rem;
+  outline-offset: -4px;
+}
+
+.hero-sign {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: min(44vw, 100svh);
+  transform: translate(-46%, -46%) rotate(-7deg);
+  pointer-events: none;
+}
+@media (max-width: 991px) {
+  .hero-sign {
+    width: 96vw;
+  }
+}
+
+.hero-ui {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 var(--gutter) max(var(--gutter), 1.1rem);
+  pointer-events: none;
+}
+.hero-ui > * {
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition:
+    opacity 0.6s var(--ease) 0.7s,
+    transform 1s var(--ease) 0.7s;
+}
+.hero.is-in .hero-ui > * {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-card {
+  width: 10.5rem;
+  height: 12.75rem;
+  color: var(--fg);
+}
+.hero-card .notched-body {
+  background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.hero-card .notched-line {
+  stroke: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+.hero-card .notched-label {
+  width: 70%;
+  font-size: 0;
+}
+.hero-card .notched-label .label {
+  display: block;
+  padding-left: 0.1rem;
+  font-size: 0.625rem;
+  line-height: 1.1;
+}
+.hero-card-body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  height: 100%;
+  padding: 1.75rem 0.75rem 0.5rem;
+  text-align: center;
+}
+.hero-card-body svg {
+  color: var(--accent);
+}
+.hero-card-rule {
+  width: 100%;
+  height: 1px;
+  background-color: var(--line);
+}
+
+.hero-contact {
+  display: grid;
+  gap: 0.45rem;
+}
+.hero-cat {
+  width: 100%;
+  background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.hero-socials {
+  display: flex;
+  gap: 0.4rem;
+}
+.hero-socials .race-btn {
+  background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+@media (hover: hover) {
+  .hero-cat:hover,
+  .hero-socials .race-btn:hover {
+    background-color: var(--fg);
+  }
+}
+/* Layar tegak: kartu dan tombol berada di atas baju balap, bukan di atas latar. */
+@media (max-aspect-ratio: 6/5) {
+  /* Duduk di garis takik (30px) dan tumbuh ke atas, supaya status yang panjang
+     tidak menimpa isi kartu. */
+  .hero .hero-card .notched-label {
+    top: auto;
+    bottom: calc(100% - 27px);
+  }
+  .hero-card .notched-label .label {
+    width: fit-content;
+    padding: 0.3rem 0.4rem;
+    border-radius: 0.3rem;
+  }
+  .hero-card .notched-label .label,
+  .hero-card .notched-body,
+  .hero-cat,
+  .hero-socials .race-btn {
+    background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+}
+@media (max-width: 640px) {
+  .hero-card {
+    width: 8.6rem;
+    height: 11.25rem;
+  }
+  .hero-socials {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

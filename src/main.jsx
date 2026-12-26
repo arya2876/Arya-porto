@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import './index.css'; // sebelum App: CSS komponen boleh menimpa token & utilitas
 import App from './App.jsx';
-import './index.css';
 
 // Initialize AOS (Animate On Scroll)
 import AOS from 'aos';

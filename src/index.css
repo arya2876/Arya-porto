@@ -1,6 +1,7 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
+@import './styles/race.css';
 
 /* Respect users who prefer reduced motion: collapse all CSS animations and
    transitions site-wide (JS-driven effects check the same media query). */
@@ -39,26 +40,13 @@
     @apply bg-primary-600;
   }
 
+  /* Warna body, overflow, dan ::selection ada di styles/race.css. */
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
   }
 
   body {
     @apply font-sans antialiased;
-    @apply bg-light-bg dark:bg-dark-bg;
-    @apply text-light-text dark:text-dark-text;
-    @apply transition-colors duration-300;
-    overflow-x: hidden;
-  }
-
-  /* Selection colors */
-  ::selection {
-    @apply bg-primary-500 text-white;
-  }
-
-  ::-moz-selection {
-    @apply bg-primary-500 text-white;
   }
 }
 
@@ -476,14 +464,6 @@
   
   .cursor-grabbing {
     cursor: pointer;
-  }
-}
-
-/* Smooth scroll for mobile */
-@media (max-width: 768px) {
-  html {
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
   }
 }
 

@@ -1,0 +1,277 @@
+/* --- Pernyataan ----------------------------------------------------------- */
+.statement {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1.25rem;
+  min-height: 110svh;
+  padding-block: 14vh 18vh;
+  text-align: center;
+}
+.statement-mark {
+  height: 1.75rem;
+}
+.statement .impact {
+  max-width: 13.5em;
+  margin-top: 1.5rem;
+}
+
+/* --- Galeri --------------------------------------------------------------- */
+/* Warnanya berganti selagi terlihat (.toned), jadi dibuat berangsur. */
+.journey :is(.shot, .shot-frame, .shot-stat, .callout, .callout-sign) {
+  transition: 0.9s var(--ease);
+  transition-property: color, background-color, box-shadow, stroke;
+}
+.shot {
+  position: relative;
+}
+.shot figcaption {
+  margin-bottom: 0.55rem;
+}
+.shot-frame {
+  position: relative;
+  aspect-ratio: var(--ratio, 1);
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--accent) 45%, var(--bg));
+}
+.shot-shift {
+  position: absolute;
+  inset: 0;
+  width: 114%;
+}
+.shot-shift img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Duotone. Blend dipasang di elemen yang digeser GSAP: transform mengurung blend
+   milik anaknya, jadi di <img> warnanya hilang begitu parallax jalan. */
+.shot--duo .shot-frame {
+  isolation: isolate;
+}
+.shot--duo .shot-shift {
+  mix-blend-mode: luminosity;
+}
+.shot--duo img {
+  filter: grayscale(1) contrast(1.12);
+}
+.shot--helmet .shot-frame {
+  background: linear-gradient(160deg, var(--accent), var(--hot));
+}
+.shot--work {
+  --ratio: 1.72;
+}
+.shot-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+  padding: 0.45rem 0.7rem;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.shot-stat .impact {
+  font-size: 1.15rem;
+}
+
+.callout .serif {
+  font-size: clamp(1.25rem, 1.5vw, 1.8rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.callout-sign {
+  width: 4.5rem;
+  margin-top: 0.75rem;
+}
+
+/* Layar kecil / reduced motion: mengalir ke bawah, berselang-seling. */
+.journey-rail {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3.5rem 0.75rem;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: 2rem var(--gutter) 5rem;
+}
+.journey-rail > * {
+  grid-column: 1 / span 9;
+}
+.journey-rail > :nth-child(even) {
+  grid-column: 4 / span 9;
+}
+.journey-rail > .shot--developer,
+.journey-rail > .shot--suit,
+.journey-rail > .shot--work {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+  .journey {
+    --rail: 243;
+    height: calc((var(--rail) - 100) * 1vw + 100svh);
+  }
+  .journey-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+  .journey-rail {
+    position: relative;
+    display: block;
+    width: calc(var(--rail) * 1vw);
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    will-change: transform;
+  }
+  .journey-rail > * {
+    position: absolute;
+    left: calc(var(--x) * 1vw);
+    top: calc(var(--y) * 1svh);
+    width: calc(var(--w) * 1vw);
+  }
+  .shot-shift img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .shot--student {
+    --x: 26;
+    --y: 19;
+    --w: 15;
+    --ratio: 0.82;
+  }
+  .shot--semarang {
+    --x: 34;
+    --y: 65;
+    --w: 16;
+    --ratio: 1.08;
+  }
+  .callout--1 {
+    --x: 61;
+    --y: 15;
+    --w: 21;
+  }
+  .shot--developer {
+    --x: 61;
+    --y: 40;
+    --w: 36;
+    --ratio: 1.22;
+  }
+  .shot--face {
+    --x: 105;
+    --y: 12;
+    --w: 12.5;
+  }
+  .shot--helmet {
+    --x: 115;
+    --y: 48;
+    --w: 18;
+    --ratio: 1.12;
+  }
+  .callout--2 {
+    --x: 140;
+    --y: 20;
+    --w: 20;
+  }
+  .shot--suit {
+    --x: 164;
+    --y: 11;
+    --w: 33;
+    --ratio: 1.12;
+  }
+  .callout--3 {
+    --x: 164;
+    --y: 73;
+    --w: 23;
+  }
+  .shot--work {
+    --x: 207;
+    --y: 16;
+    --w: 25;
+  }
+  .callout--4 {
+    --x: 207;
+    --y: 66;
+    --w: 22;
+  }
+}
+
+/* --- Skills --------------------------------------------------------------- */
+.skills {
+  position: relative;
+  padding-block: clamp(7rem, 20vh, 13rem) clamp(7rem, 22vh, 14rem);
+  overflow: clip;
+}
+.skills-word {
+  position: absolute;
+  top: 50%;
+  left: clamp(-1rem, 1vw, 2rem);
+  width: min(66vw, 118vh);
+  transform: translateY(-54%) rotate(-9deg);
+}
+.skills-head {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: clamp(3.5rem, 11vh, 7rem);
+}
+@media (min-width: 992px) {
+  .skills-head {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 991px) {
+  .skills-word {
+    left: -2vw;
+    width: 104vw;
+  }
+}
+
+.skills-loop {
+  position: relative;
+  display: grid;
+  gap: clamp(1.5rem, 4vh, 2.75rem);
+}
+/* Tanpa gerakan: satu set saja, dibungkus supaya semua logonya terlihat. */
+@media (prefers-reduced-motion: reduce) {
+  .skills .marquee-track {
+    width: 100%;
+  }
+  .skills .marquee-set {
+    flex: 0 1 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1.5rem;
+  }
+  .skills .marquee-set + .marquee-set {
+    display: none;
+  }
+}
+.tech {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-inline: clamp(1.1rem, 2.2vw, 2.4rem);
+  font-family: var(--font-impact);
+  font-size: clamp(1.15rem, 1.7vw, 2rem);
+  font-weight: 700;
+  font-stretch: 93%;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.tech svg {
+  width: 1.35em;
+  height: 1.35em;
+  transition:
+    color 0.4s var(--ease),
+    transform 0.6s var(--ease);
+}
+@media (hover: hover) {
+  .tech:hover svg {
+    color: var(--brand, currentColor);
+    transform: rotate(-8deg) scale(1.18);
+  }
+}

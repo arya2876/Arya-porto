@@ -1,0 +1,73 @@
+.achievements {
+  position: relative;
+  padding-block: clamp(4rem, 12vh, 8rem);
+}
+.achievements-head {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: clamp(3rem, 9vh, 6rem);
+}
+@media (min-width: 992px) {
+  .achievements-head {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.certificate-title {
+  font-size: clamp(1.2rem, 2vw, 2.3rem);
+}
+
+/* Pratinjau yang mengikuti kursor. */
+.peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: clamp(16rem, 24vw, 28rem);
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 0.45s;
+}
+.peek.is-open {
+  visibility: visible;
+  transition: none;
+}
+.peek-frame {
+  position: relative;
+  aspect-ratio: 1.414;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: var(--panel);
+  transform: translate(-50%, -50%);
+  clip-path: inset(50% 0% round 0.75rem);
+  transition: clip-path 0.45s var(--ease);
+}
+.peek.is-open .peek-frame {
+  clip-path: inset(0% 0% round 0.75rem);
+}
+.peek-item {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  transition: transform 0.55s var(--ease);
+}
+.peek-item.is-active {
+  z-index: 1;
+  transform: none;
+}
+.peek-file {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.peek-empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, var(--accent), var(--hot));
+  color: var(--ink);
+}
+
+.certificate-preview {
+  width: 100%;
+  min-height: 12rem;
+  border-radius: 0.75rem;
+}

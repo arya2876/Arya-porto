@@ -1,0 +1,508 @@
+/* ==========================================================================
+   Token + efek dasar tampilan "race".
+   Gerak & tata letak mengacu ke landonorris.com, warnanya tetap palet lama di
+   tailwind.config.js: biru = warna aksi/blok wipe, ungu = kata serif.
+   ========================================================================== */
+
+:root {
+  --ink: #0a0f1a;
+  --ease: cubic-bezier(0.65, 0.05, 0, 1); /* sama dengan EASE di lib/motion.js */
+  --radius: 0.54rem;
+  --gutter: clamp(1rem, 2vw, 2.5rem);
+  --font-impact: 'Mona Sans', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Gloock', 'Playfair Display', Georgia, serif;
+  --fs-impact: clamp(2.65rem, 7.3vw, 9rem);
+  --fs-title: clamp(2.2rem, max(5.1vw, min(10.2vw, 2.65rem)), 6.25rem);
+}
+
+/* --- Warna. Tema terang/gelap berlaku untuk seluruh halaman; suasana "deep"
+   (lib/tone.js) hanya untuk .toned: latar, navbar, dan galeri About. Jangan
+   ditaruh di :root, karena seluruh halaman akan dihitung ulang tiap berganti. */
+:root {
+  --bg: #f8fafc;
+  --fg: #0f172a;
+  --muted: #64748b;
+  --line: rgba(15, 23, 42, 0.16);
+  --panel: #ffffff;
+  --accent: #4a90e2;
+  --hot: #8b5cf6;
+}
+:root.dark,
+.tone-deep,
+:root[data-tone='deep'] .toned {
+  --bg: #0f172a;
+  --fg: #e2e8f0;
+  --muted: #94a3b8;
+  --line: rgba(226, 232, 240, 0.16);
+  --panel: #1e293b;
+  --accent: #60a5fa;
+  --hot: #c084fc;
+}
+:root.dark .tone-deep,
+:root.dark[data-tone='deep'] .toned {
+  --bg: #1e293b;
+  --line: rgba(226, 232, 240, 0.18);
+  --panel: #0f172a;
+}
+.tone-deep,
+.toned {
+  color: var(--fg);
+}
+
+/* Section berlatar solid paling gelap: tidak ikut tone global. */
+.ink {
+  --bg: var(--ink);
+  --fg: #e2e8f0;
+  --muted: #94a3b8;
+  --line: rgba(226, 232, 240, 0.2);
+  --panel: #1e293b;
+  --accent: #60a5fa;
+  --hot: #c084fc;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* overflow-x: hidden akan mematikan position: sticky, clip tidak. */
+html {
+  overflow-x: clip;
+  background-color: var(--bg);
+}
+body {
+  overflow-x: clip;
+  color: var(--fg);
+}
+/* Layar sentuh memakai scroll bawaan: kunci selama menu atau Sheet terbuka. */
+@media (hover: none) {
+  html:has(dialog[open], .menu.is-open) {
+    overflow: hidden;
+  }
+}
+/* Lenis yang mengatur kelembutan scroll; bawaan browser harus dimatikan. */
+html.lenis {
+  scroll-behavior: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--ink);
+}
+
+/* --- Tipografi ------------------------------------------------------------ */
+.impact {
+  font-family: var(--font-impact);
+  font-weight: 700;
+  font-stretch: 93%;
+  font-size: var(--fs-title);
+  line-height: 0.93;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.impact--xl {
+  font-size: var(--fs-impact);
+}
+.impact em,
+.serif {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: -0.025em;
+}
+.impact em {
+  color: var(--hot);
+  font-size: 1.04em;
+  line-height: 0.88;
+}
+
+.label {
+  font-family: var(--font-impact);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.lead {
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.2vw, 1.375rem);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.shell {
+  padding-inline: var(--gutter);
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* --- Wipe: teks dibuka per baris oleh blok warna (fx/Wipe.jsx) ------------ */
+.wipe[data-armed] {
+  visibility: hidden;
+}
+.wipe-line {
+  position: relative;
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+}
+.wipe--center .wipe-line {
+  margin-inline: auto;
+}
+.wipe--right .wipe-line {
+  margin-inline-start: auto;
+}
+.wipe-block {
+  position: absolute;
+  inset: 0.02em -0.04em;
+  background-color: var(--wipe, var(--accent));
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* --- RollText: huruf bergulir ke atas saat hover (fx/RollText.jsx) -------- */
+.roll {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+.roll-char {
+  display: inline-block;
+  white-space: pre;
+  text-shadow: 0 1.2em 0 currentColor;
+  transition: transform 0.55s var(--ease);
+  transition-delay: calc(var(--i) * 14ms);
+}
+@media (hover: hover) {
+  :is(a, button):hover .roll-char {
+    transform: translateY(-1.2em);
+  }
+}
+:is(a, button):focus-visible .roll-char {
+  transform: translateY(-1.2em);
+}
+
+/* --- Tombol --------------------------------------------------------------- */
+.race-btn {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--ink);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  height: 3rem;
+  padding-inline: 1.15rem;
+  border-radius: var(--radius);
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-impact);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  transition:
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+.race-btn--cv {
+  --btn-bg: #a3e635; /* lime-400, tetap khusus tombol CV */
+}
+.race-btn--line {
+  --btn-bg: transparent;
+  --btn-fg: var(--fg);
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+}
+.race-btn--square {
+  width: 3rem;
+  padding: 0;
+}
+@media (hover: hover) {
+  .race-btn:hover {
+    --btn-bg: var(--fg);
+    --btn-fg: var(--bg);
+  }
+}
+
+/* Panah keluar kanan-atas, kembarannya masuk dari kiri-bawah. */
+.arrow {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  overflow: hidden;
+}
+.arrow svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s var(--ease);
+}
+.arrow svg + svg {
+  transform: translate(-105%, 105%);
+}
+@media (hover: hover) {
+  :is(a, button):hover .arrow svg {
+    transform: translate(105%, -105%);
+  }
+  :is(a, button):hover .arrow svg + svg {
+    transform: none;
+  }
+}
+
+/* --- Goresan tangan (tanda tangan & kata "Skills") ------------------------ */
+.strokes {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Marquee -------------------------------------------------------------- */
+.marquee {
+  overflow: hidden;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.marquee-set {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* --- Garis kontur --------------------------------------------------------- */
+.contour {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Sekaligus latar halaman. 100lvh: bilah alamat ponsel tidak menyisakan celah. */
+.contour--page {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100lvh;
+  background-color: var(--bg);
+  transition: background-color 0.9s var(--ease);
+}
+.contour canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Chip filter ---------------------------------------------------------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+button.chip:hover {
+  color: var(--fg);
+}
+button.chip[aria-pressed='true'] {
+  background-color: var(--accent);
+  color: var(--ink);
+}
+
+/* --- Bingkai bertakik (fx/NotchedFrame.jsx) ------------------------------- */
+.notched {
+  position: relative;
+}
+.notched-body {
+  position: absolute;
+  inset: 0;
+}
+.notched-line {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.notched-line path {
+  transition: stroke 0.5s var(--ease);
+}
+.notched-label {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0;
+}
+.notched--flip .notched-label {
+  inset: 0 auto auto 0;
+}
+
+/* --- Sheet: panel detail (fx/Sheet.jsx) ----------------------------------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--fg);
+}
+.sheet::backdrop {
+  background: none;
+}
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(10, 15, 26, 0.72);
+}
+.sheet-panel {
+  position: relative;
+  width: min(100%, 68rem);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  border-radius: 1.25rem 1.25rem 0 0;
+  background-color: var(--panel);
+}
+.sheet-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  float: right;
+  margin-left: 1rem;
+}
+
+/* --- Baris: Experience (terbuka di tempat) & Achievements (membuka Sheet) - */
+.rows {
+  border-top: 1px solid var(--line);
+}
+.row {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  transition: opacity 0.35s var(--ease);
+}
+.row-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.35rem 1.5rem;
+  width: 100%;
+  padding: 1.35rem var(--gutter);
+  text-align: left;
+  transition: color 0.35s var(--ease);
+}
+.row-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--accent);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.5s var(--ease);
+}
+.row-title {
+  font-size: clamp(1.45rem, 2.7vw, 3.1rem);
+  line-height: 0.98;
+}
+.row-meta {
+  grid-column: 1;
+  color: var(--muted);
+  transition: color 0.35s var(--ease);
+}
+.row .arrow {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+@media (min-width: 992px) {
+  .row-head {
+    grid-template-columns: 13vw 1fr minmax(0, 21vw) auto;
+    padding-block: 1.6rem;
+  }
+  .row-meta {
+    grid-column: auto;
+  }
+  .row .arrow {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+.row.is-open > .row-head,
+.row-head:focus-visible {
+  color: var(--ink);
+}
+.row.is-open > .row-head .row-meta,
+.row-head:focus-visible .row-meta {
+  color: var(--ink);
+}
+.row.is-open > .row-head::before,
+.row-head:focus-visible::before {
+  transform: none;
+}
+@media (hover: hover) {
+  .rows:hover .row:not(:hover, .is-open) {
+    opacity: 0.35;
+  }
+  .row:hover > .row-head,
+  .row:hover > .row-head .row-meta {
+    color: var(--ink);
+  }
+  .row:hover > .row-head::before {
+    transform: none;
+  }
+}
+
+/* --- Tepi melengkung section gelap, seperti visor (fx/Curve.jsx) ---------- */
+.curve {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: clamp(3.5rem, 9vw, 11rem);
+  background-color: var(--ink);
+  pointer-events: none;
+}
+.curve--bottom {
+  top: calc(100% - 1px);
+  clip-path: ellipse(72% 100% at 50% 0%);
+  transform-origin: 50% 0;
+}
+.curve--top {
+  bottom: calc(100% - 1px);
+  clip-path: ellipse(72% 100% at 50% 100%);
+  transform-origin: 50% 100%;
+}

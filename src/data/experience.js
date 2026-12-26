@@ -1,72 +1,62 @@
-// Experience Timeline Data
+// Fallback Experience — disalin dari CV. type: 'education' masuk kolom Education,
+// selain itu masuk kolom Experience.
 export const experienceTimeline = [
   {
     id: 1,
-    year: "2019 - 2023",
-    title: "SMK/SMA - Pendidikan Menengah",
-    icon: "🎓",
-    type: "education",
-    description: "Menyelesaikan pendidikan menengah dan mulai tertarik dengan dunia pemrograman dan teknologi.",
-    position: "right",
-    achievements: [
-      "Lulus dengan nilai memuaskan",
-      "Mulai belajar programming dasar",
-      "Mengikuti berbagai kompetisi IT",
-      "Aktif dalam organisasi sekolah"
-    ],
-    technologies: ["HTML", "CSS", "JavaScript"],
-    isCurrent: false
+    year: '2024 - 2027',
+    title: 'Universitas Dian Nuswantoro',
+    role: 'Bachelor of Information Systems (In Progress)',
+    type: 'education',
+    description: 'Information Systems undergraduate in Semarang. GPA 3.53 as of semester 4, expected to graduate in 2027.',
+    achievements: ['GPA 3.53 as of semester 4', 'Expected graduation: 2027'],
+    technologies: ['ERP & Business Process Analysis', 'Business Analysis'],
+    isCurrent: true,
   },
   {
     id: 2,
-    year: "2024 - Present",
-    title: "Universitas Dian Nuswantoro Semarang",
-    icon: "🎓",
-    type: "education",
-    description: "Mahasiswa aktif semester 4 di Program Studi Sistem Informasi, Fakultas Ilmu Komputer, Universitas Dian Nuswantoro Semarang.",
-    position: "left",
+    year: 'Jan - Jul 2026',
+    title: 'Cloud & AI Enablement Programs',
+    role: 'Program Participant',
+    type: 'work',
+    description: 'Cloud and AI programs from Google and AWS.',
     achievements: [
-      "IPK: 3.xx/4.00",
-      "Aktif dalam organisasi kampus",
-      "Mengikuti berbagai workshop teknologi",
-      "Belajar full stack web development"
+      'Completed #JuaraVibeCoding with Google AI Studio (certified)',
+      'JuaraGCP: Google Cloud Platform services and deployment practices',
+      'AWS AI Academy: AWS cloud infrastructure and AI integration',
     ],
-    technologies: ["JavaScript", "React", "Node.js", "Database", "UI/UX Design"],
-    isCurrent: true
+    technologies: ['Google AI Studio', 'Google Cloud', 'AWS'],
+    isCurrent: false,
   },
   {
     id: 3,
-    year: "2023 - Present",
-    title: "Freelance Web Developer",
-    icon: "💼",
-    type: "work",
-    description: "Membangun produk web nyata untuk kebutuhan riil — bukan sekadar tugas kuliah.",
-    position: "right",
+    year: 'Jan - Mar 2026',
+    title: 'Project & Event Management',
+    role: 'Project Coordinator / Proposal Writer',
+    type: 'work',
+    description: 'Coordinated proposals and technical documentation for student innovation and business programs.',
     achievements: [
-      "Sistem billing rental PlayStation (produk berjalan)",
-      "RENLE — platform rental antar-mahasiswa",
-      "Website untuk UMKM lokal di daerah",
-      "Fokus transformasi digital UMKM"
+      'Authored a PKM research funding proposal that passed the university-level internal selection',
+      'Completed the PKM and P2MW proposal-writing bootcamps and authored a P2MW business proposal',
+      'Produced the technical documentation for RENLE to support handoff and maintenance',
     ],
-    technologies: ["Next.js", "React", "Tailwind CSS", "Supabase", "Sanity.io"],
-    isCurrent: true
+    technologies: ['Proposal Writing', 'Technical Writing', 'Coordination'],
+    isCurrent: false,
   },
   {
     id: 4,
-    year: "2024 - Present",
-    title: "Google Student Ambassador",
-    icon: "🚀",
-    type: "work",
-    description: "Merepresentasikan Google di kampus: memperkenalkan tools developer Google (termasuk Gemini) dan membangun komunitas developer mahasiswa.",
-    position: "left",
+    year: 'Dec 2025 - Jan 2026',
+    title: 'Venture Ignition by Wadhwani Foundation',
+    role: 'Selected Participant, Demo Day Showcase',
+    type: 'work',
+    description: 'A semester-long business incubation program.',
     achievements: [
-      "Mengenalkan Google Cloud & Gemini ke mahasiswa",
-      "Mengadakan sesi belajar & workshop komunitas",
-      "Membangun jejaring developer antar-kampus"
+      'Selected through a faculty-wide screening at the Faculty of Computer Science, UDINUS',
+      'Developed a business prototype from concept to go-to-market assets, including a banner and a video ad',
+      'Chosen among all incubated teams as a top business idea for the 3-day Demo Day',
     ],
-    technologies: ["Google Cloud", "Gemini", "Community"],
-    isCurrent: true
-  }
+    technologies: ['Prototyping', 'Go-to-Market', 'Pitching'],
+    isCurrent: false,
+  },
 ];
 
 export default experienceTimeline;
