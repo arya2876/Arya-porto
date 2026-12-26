@@ -243,6 +243,7 @@ const HelmetReveal = forwardRef(function HelmetReveal({ alt }, ref) {
         className="helmet-toggle"
         aria-pressed={locked}
         aria-label="Racing helmet"
+        data-sound="visor"
         onClick={() => setLocked((value) => !value)}
       />
     </div>

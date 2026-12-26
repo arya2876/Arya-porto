@@ -2,11 +2,14 @@ import { lazy, Suspense, useRef, useState } from 'react';
 import { FaEnvelope, FaMapMarkerAlt, FaPaperPlane, FaPhone } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { playSound } from '../../lib/sound';
 import { useTone } from '../../lib/tone';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
 import CatPawButton from '../ui/CatPawButton';
+import Magnetic from '../fx/Magnetic';
 import RollText from '../fx/RollText';
+import Typed from '../fx/Typed';
 import Wipe from '../fx/Wipe';
 import './Contact.css';
 
@@ -103,6 +106,7 @@ const Contact = () => {
       if (!res.ok) throw new Error(body.error || 'Failed to send message');
 
       toast.success("Message sent successfully! I'll get back to you soon.");
+      playSound('success');
       setForm(EMPTY_FORM);
     } catch (error) {
       console.error('Error sending message:', error);
@@ -124,7 +128,7 @@ const Contact = () => {
     <div ref={ref} className="contact shell">
       <div className="contact-info">
         <Wipe as="h2" className="impact" text={'Get in\n*touch*'} />
-        <Wipe className="lead" text="Have a project in mind? Let's work together to bring your ideas to life." />
+        <Typed className="lead" text="Have a project in mind? Let's work together to bring your ideas to life." />
         <ul className="contact-details">
           {details.map(({ icon: Icon, text, href }) => {
             const content = (
@@ -165,9 +169,11 @@ const Contact = () => {
         </Field>
         <Field label="Subject" type="text" placeholder="What is this about?" {...field('subject')} />
         <Field as="textarea" label="Message" rows={5} placeholder="Tell me about your project..." {...field('message')} />
-        <CatPawButton type="submit" className="race-btn contact-submit" icon={isSubmitting ? undefined : FaPaperPlane} disabled={isSubmitting}>
-          {isSubmitting ? 'Sending...' : 'Send message'}
-        </CatPawButton>
+        <Magnetic pull={0.12}>
+          <CatPawButton type="submit" className="race-btn contact-submit" icon={isSubmitting ? undefined : FaPaperPlane} disabled={isSubmitting}>
+            {isSubmitting ? 'Sending...' : 'Send message'}
+          </CatPawButton>
+        </Magnetic>
       </form>
 
       <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover draggable theme="colored" />

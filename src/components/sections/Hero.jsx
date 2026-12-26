@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { FaCode } from 'react-icons/fa';
 import { heroRows } from '../../data/story';
 import { SIGNATURE } from '../../lib/strokes';
@@ -10,6 +10,7 @@ import { useSocialList } from '../../hooks/useSocialLinks';
 import { useLoading } from '../../context/LoadingContext';
 import CatPawButton from '../ui/CatPawButton';
 import HelmetReveal from '../fx/HelmetReveal';
+import Magnetic from '../fx/Magnetic';
 import NotchedFrame from '../fx/NotchedFrame';
 import Strokes from '../fx/Strokes';
 import './Hero.css';
@@ -28,8 +29,9 @@ const Hero = () => {
   const trackRef = useRef(null);
   const portraitRef = useRef(null);
   const signRef = useRef(null);
+  const scrollRef = useRef(null);
   const { personalInfo } = usePortfolioContext();
-  const { isLoaded } = useLoading();
+  const { isLoading, isLoaded } = useLoading();
   const socials = useSocialList();
 
   useMotion(trackRef, ({ desktop }) => {
@@ -56,7 +58,7 @@ const Hero = () => {
 
     // Panjang timeline = 1 = seluruh perjalanan hero sampai keluar layar.
     // Panggung berhenti menempel di ~0.62 (260svh - 100svh dari 260svh).
-    gsap
+    scrollRef.current = gsap
       .timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
@@ -88,6 +90,21 @@ const Hero = () => {
       .add(drawStrokes(signRef.current, { duration: 0.28 }), 0.3)
       .set({}, {}, 1);
   }, []);
+
+  // Browser butuh ±0,5 detik saat efek scroll ini digambar pertama kali. Gambar
+  // dulu di balik layar loading, supaya scroll pertama tidak tersendat.
+  useEffect(() => {
+    const timeline = scrollRef.current;
+    if (!isLoading || !timeline) return undefined;
+    const settle = () => timeline.progress(timeline.scrollTrigger?.progress ?? 0);
+    const warmUp = gsap.timeline({ delay: 0.4 });
+    [0.07, 0.17, 0.29].forEach((progress, i) => warmUp.call(() => timeline.progress(progress), null, i * 0.25));
+    warmUp.call(settle, null, 0.75);
+    return () => {
+      warmUp.kill();
+      settle();
+    };
+  }, [isLoading]);
 
   return (
     <section id="home" ref={trackRef} className={`hero ${isLoaded ? 'is-in' : ''}`}>
@@ -135,9 +152,11 @@ const Hero = () => {
           </NotchedFrame>
 
           <div className="hero-contact">
-            <CatPawButton onClick={() => scrollToId('contact')} className="race-btn race-btn--line hero-cat">
-              Contact
-            </CatPawButton>
+            <Magnetic>
+              <CatPawButton onClick={() => scrollToId('contact')} className="race-btn race-btn--line hero-cat">
+                Contact
+              </CatPawButton>
+            </Magnetic>
             <ul className="hero-socials">
               {socials.map(({ key, label, icon: Icon, href }) => (
                 <li key={key}>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { FaCode, FaMobile, FaPalette, FaRobot } from 'react-icons/fa';
 import { gsap, useMotion } from '../../lib/motion';
+import { playSound, soundOnCross } from '../../lib/sound';
 import { useTone } from '../../lib/tone';
 import { scrollToId } from '../../utils/smoothScroll';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
@@ -57,12 +58,25 @@ const Services = () => {
   useTone(ref, 'base');
 
   useMotion(ref, ({ desktop }) => {
-    if (!desktop) return; // layar kecil: kartu menumpuk lewat position: sticky
     const cards = gsap.utils.toArray('.fan-card', ref.current);
+    // Layar kecil: kartu menumpuk lewat position: sticky.
+    if (!desktop) return soundOnCross(cards, 'card', { vertical: true });
     const middle = (cards.length - 1) / 2;
+    let dealt = 0;
     const timeline = gsap.timeline({
       defaults: { ease: 'power1.out' },
-      scrollTrigger: { trigger: ref.current, start: 'top 45%', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: {
+        trigger: ref.current,
+        start: 'top 45%',
+        end: 'bottom bottom',
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: ({ progress }) => {
+          const count = Math.floor(progress * cards.length);
+          if (count !== dealt) playSound('card');
+          dealt = count;
+        },
+      },
     });
 
     cards.forEach((card, i) => {
@@ -74,6 +88,7 @@ const Services = () => {
         0
       );
     });
+    return undefined;
   }, [services]);
 
   const contact = () => {

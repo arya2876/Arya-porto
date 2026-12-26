@@ -1,3 +1,5 @@
+import { hushSound, playSound } from '../lib/sound';
+
 /**
  * Singleton access to the global Lenis instance so any component can trigger
  * smooth programmatic scrolling without prop-drilling the instance around.
@@ -12,10 +14,17 @@ export const setLenis = (instance) => {
 
 export const getLenis = () => lenisInstance;
 
+/** Satu desis untuk seluruh lompatan; gerigi scroll di sepanjang jalan disenyapkan. */
+const soundJump = () => {
+  playSound('whoosh');
+  hushSound(1.3);
+};
+
 /** Smooth-scroll to an element by id. `offset` shifts the final position (px). */
 export const scrollToId = (id, { offset = 0 } = {}) => {
   const el = document.getElementById(id);
   if (!el) return;
+  soundJump();
   if (lenisInstance) {
     lenisInstance.scrollTo(el, { offset });
   } else {
@@ -27,6 +36,7 @@ export const scrollToId = (id, { offset = 0 } = {}) => {
 
 /** Smooth-scroll to an absolute Y position (px). */
 export const scrollToY = (top) => {
+  soundJump();
   if (lenisInstance) {
     lenisInstance.scrollTo(top);
   } else {

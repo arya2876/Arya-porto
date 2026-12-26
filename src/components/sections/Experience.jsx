@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { SWOOSH } from '../../lib/strokes';
 import { gsap, useMotion, prefersReducedMotion } from '../../lib/motion';
+import { playSound } from '../../lib/sound';
 import { useTone } from '../../lib/tone';
 import { getLenis } from '../../utils/smoothScroll';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
@@ -39,6 +40,7 @@ const Split = ({ onPick }) => {
     const [face] = find('.split-half--right');
     const [columns] = find('.split-columns');
     const state = { p: 0 };
+    let split = false;
 
     const apply = () => {
       const half = helmet.offsetWidth / 2;
@@ -51,6 +53,10 @@ const Split = ({ onPick }) => {
       face.style.clipPath = `inset(0 0 0 ${hidden}px)`;
       columns.style.opacity = gsap.utils.clamp(0, 1, state.p * 4 - 1.6);
       setApart((was) => was || state.p > 0.55);
+      if (split !== (state.p > 0.06)) {
+        split = !split;
+        playSound('whoosh', { pitch: split ? 0 : -4 });
+      }
     };
 
     gsap.to(state, {

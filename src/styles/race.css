@@ -165,6 +165,35 @@ html.lenis {
   pointer-events: none;
 }
 
+/* --- Typed: teks yang diketik (fx/Typed.jsx) ------------------------------ */
+.typed-rest {
+  visibility: hidden;
+}
+/* Kursor ketik: absolute, jadi tidak ikut memengaruhi pemenggalan baris. */
+.typed:is(.is-typing, .is-waiting) .typed-done::after {
+  content: '';
+  position: absolute;
+  width: 0.07em;
+  min-width: 2px;
+  height: 1em;
+  margin: calc((1lh - 1em) / 2) 0 0 0.05em;
+  background-color: var(--accent);
+}
+.typed.is-waiting .typed-done::after {
+  animation: caret 0.8s steps(2, jump-none) infinite;
+}
+@keyframes caret {
+  to {
+    opacity: 0;
+  }
+}
+.loader-greeting {
+  position: absolute;
+  z-index: 20;
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
 /* --- RollText: huruf bergulir ke atas saat hover (fx/RollText.jsx) -------- */
 .roll {
   display: inline-block;
@@ -364,8 +393,6 @@ button.chip[aria-pressed='true'] {
 .sheet {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: end center;
   width: 100%;
   max-width: none;
   height: 100%;
@@ -385,8 +412,17 @@ button.chip[aria-pressed='true'] {
   inset: 0;
   background-color: rgba(10, 15, 26, 0.72);
 }
+/* Jendela yang melebar dari kartu; kliknya tembus ke scrim di luar panel. */
+.sheet-window {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+}
 .sheet-panel {
   position: relative;
+  pointer-events: auto;
   width: min(100%, 68rem);
   max-height: 92dvh;
   overflow-y: auto;

@@ -1,13 +1,15 @@
+import { useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext';
 import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import Layout from './components/layout/Layout';
 import VideoLoader from './components/ui/VideoLoader';
+import { startSound } from './lib/sound';
 import SmoothScrollProvider from './components/providers/SmoothScrollProvider';
 
 // Import sections directly (no lazy loading to prevent double loading).
-// Urutan render mengikuti NAV_ITEMS di src/data/navigation.js (01-07).
+// Urutan render mengikuti NAV_ITEMS di src/data/navigation.js (01-08).
 import { NAV_ITEMS } from './data/navigation';
 import Hero from './components/sections/Hero';
 import About from './components/sections/About';
@@ -15,6 +17,7 @@ import Experience from './components/sections/Experience';
 import Portfolio from './components/sections/Portfolio';
 import Services from './components/sections/Services';
 import Achievements from './components/sections/Achievements';
+import Playlist from './components/sections/Playlist';
 import Contact from './components/sections/Contact';
 
 // Peta id section -> komponen; urutannya ditentukan NAV_ITEMS (single source of truth)
@@ -25,6 +28,7 @@ const SECTION_COMPONENTS = {
   portfolio: Portfolio,
   services: Services,
   achievements: Achievements,
+  playlist: Playlist,
   contact: Contact,
 };
 
@@ -33,6 +37,7 @@ import { LoadingProvider, useLoading } from './context/LoadingContext';
 
 function AppContent() {
   const { isLoading, finishLoading } = useLoading();
+  useEffect(startSound, []);
 
   return (
     <SmoothScrollProvider>

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaDownload, FaMoon, FaSun } from 'react-icons/fa';
+import { FaDownload, FaMoon, FaSun, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
 import { NAV_ITEMS } from '../../data/navigation';
 import { scrollToId, getLenis } from '../../utils/smoothScroll';
 import { ScrollTrigger } from '../../lib/motion';
+import { playSound, setSound, useSound } from '../../lib/sound';
 import { useTheme } from '../../hooks/useTheme';
 import { useSocialList } from '../../hooks/useSocialLinks';
 import { useLoading } from '../../context/LoadingContext';
@@ -27,6 +28,7 @@ const NavMenu = () => {
   const menuRef = useRef(null);
   const { isLoaded } = useLoading();
   const { theme, toggleTheme } = useTheme();
+  const sound = useSound();
   const { personalInfo } = usePortfolioContext();
   const socials = useSocialList();
   const [firstName, ...lastName] = personalInfo.name.split(' ');
@@ -66,15 +68,34 @@ const NavMenu = () => {
     requestAnimationFrame(() => scrollToId(id));
   };
 
-  const themeButton = (className) => (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      className={`race-btn race-btn--line race-btn--square ${className}`}
-      aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
-    >
-      {theme === 'dark' ? <FaSun className="w-4 h-4" /> : <FaMoon className="w-4 h-4" />}
-    </button>
+  const toggleSound = async () => {
+    await setSound(!sound);
+    playSound('switch');
+  };
+
+  // Tampil di navbar (desktop) atau di dalam menu (HP).
+  const tools = (place) => (
+    <>
+      <button
+        type="button"
+        onClick={toggleSound}
+        className={`race-btn race-btn--line race-btn--square ${place}-tool`}
+        aria-label="Sound"
+        aria-pressed={sound}
+        data-sound=""
+      >
+        {sound ? <FaVolumeUp className="w-4 h-4" /> : <FaVolumeMute className="w-4 h-4" />}
+      </button>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className={`race-btn race-btn--line race-btn--square ${place}-tool ${place}-theme`}
+        aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+        data-sound="switch"
+      >
+        {theme === 'dark' ? <FaSun className="w-4 h-4" /> : <FaMoon className="w-4 h-4" />}
+      </button>
+    </>
   );
 
   return (
@@ -104,13 +125,14 @@ const NavMenu = () => {
                 {text}
               </ActionButton>
             ))}
-          {themeButton('nav-theme')}
+          {tools('nav')}
           <button
             type="button"
             className="race-btn race-btn--line race-btn--square nav-burger"
             aria-expanded={open}
             aria-controls="site-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
+            data-sound="whoosh"
             onClick={() => setOpen((value) => !value)}
           >
             <span />
@@ -150,7 +172,7 @@ const NavMenu = () => {
           <a href={`mailto:${personalInfo.email}`} className="label">
             <RollText>{personalInfo.email}</RollText>
           </a>
-          {themeButton('menu-theme')}
+          <div className="menu-tools">{tools('menu')}</div>
         </div>
       </div>
     </>

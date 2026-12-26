@@ -1,0 +1,290 @@
+import { useEffect, useRef, useState } from 'react';
+import { FaPlay, FaRandom } from 'react-icons/fa';
+import { songs } from '../../data/playlist';
+import { gsap, ScrollTrigger, useMotion } from '../../lib/motion';
+import { holdSound, playSound, useSound } from '../../lib/sound';
+import { createPlayer, fetchArtwork, largeCover, vividColor } from '../../lib/spotify';
+import { useNavOnDark } from '../../lib/tone';
+import { getLenis } from '../../utils/smoothScroll';
+import { useInViewOnce } from '../../hooks/useInViewOnce';
+import ActionButton from '../fx/ActionButton';
+import Arrow from '../fx/Arrow';
+import ContourCanvas from '../fx/ContourCanvas';
+import Curve from '../fx/Curve';
+import Typed from '../fx/Typed';
+import Wipe from '../fx/Wipe';
+import './Playlist.css';
+
+const COUNT = songs.length;
+const SLOT = 17; // derajat antar judul di roda
+const number = (i) => String(i + 1).padStart(2, '0');
+const mod = (value) => ((value % COUNT) + COUNT) % COUNT;
+/** Jarak ke depan roda, -COUNT/2 .. COUNT/2: roda tidak punya ujung. */
+const around = (value) => mod(value + COUNT / 2) - COUNT / 2;
+
+const useArtwork = (link, near) => {
+  const [image, setImage] = useState('');
+  useEffect(() => {
+    if (near) fetchArtwork(link).then(setImage, () => {}); // gagal: tetap tampil tanpa gambar
+  }, [link, near]);
+  return image;
+};
+
+/** Satu lagu: sampul utuh, foto artis, dan link ke Spotify. */
+const Slide = ({ song, i, active, near, onColor }) => {
+  const cover = useArtwork(song.track, near);
+  const photo = useArtwork(song.profile, near);
+  const [small, setSmall] = useState(false);
+
+  return (
+    <li className={`slide ${i === active ? 'is-active' : ''}`} style={{ '--at': Math.sign(i - active) }} {...(i === active ? {} : { inert: '' })}>
+      <div className="slide-cover">
+        {cover ? (
+          <img
+            src={small ? cover : largeCover(cover)}
+            alt={`Album cover of ${song.title}`}
+            crossOrigin="anonymous"
+            draggable={false}
+            onError={() => setSmall(true)}
+            onLoad={(e) => onColor(i, vividColor(e.currentTarget))}
+          />
+        ) : (
+          <span className="serif">{number(i)}</span>
+        )}
+      </div>
+      <div className="slide-info">
+        {photo && <img src={photo} alt="" className="slide-photo" draggable={false} />}
+        <div className="slide-names">
+          <p>{song.title}</p>
+          <p>{song.artist}</p>
+        </div>
+        <a href={song.track} target="_blank" rel="noopener noreferrer" className="slide-link" aria-label={`Open ${song.title} on Spotify`}>
+          <img src="/images/spotify-logo.svg" alt="Spotify" />
+          <Arrow />
+        </a>
+      </div>
+    </li>
+  );
+};
+
+/**
+ * On repeat: roda judul yang berputar satu gerigi per lagu mengikuti scroll,
+ * dengan sampul dan foto artisnya di samping. Klik judul memutar lagunya di
+ * player resmi Spotify, yang baru dimuat pada klik pertama.
+ */
+const Playlist = () => {
+  const ref = useRef(null);
+  const trackRef = useRef(null);
+  const playerRef = useRef(null);
+  const controls = useRef({});
+  const player = useRef(null);
+  const near = useInViewOnce(ref, '1500px 0px');
+  const [active, setActive] = useState(0);
+  const [colors, setColors] = useState([]);
+  const [loaded, setLoaded] = useState(null); // lagu yang ada di player
+  const [failed, setFailed] = useState(false);
+  const sound = useSound();
+  useNavOnDark(ref);
+
+  useMotion(trackRef, () => {
+    const items = [...trackRef.current.querySelectorAll('.wheel li')];
+    // turn: posisi roda sekarang, goal: gerigi tujuan, lean: condong sedikit di antara dua gerigi
+    const wheel = { turn: 0, goal: 0, lean: 0 };
+    let notch = 0;
+    let spinning = null;
+
+    const place = () => {
+      const row = items[0].parentElement.offsetHeight * 0.19;
+      const radius = row / Math.tan((SLOT * Math.PI) / 180);
+      items.forEach((item, i) => {
+        const at = around(i - wheel.turn - wheel.lean);
+        item.style.transform = `translate3d(0, -50%, ${-radius}px) rotateX(${-at * SLOT}deg) translateZ(${radius}px)`;
+        item.style.opacity = Math.max(0, 1 - Math.abs(at) * 0.27);
+        item.style.visibility = Math.abs(at) > 3.4 ? 'hidden' : 'visible';
+      });
+      if (Math.round(wheel.turn) !== notch) {
+        notch = Math.round(wheel.turn);
+        playSound('ratchet');
+      }
+    };
+
+    const turnTo = (index) => {
+      wheel.goal += index - mod(wheel.goal);
+      gsap.to(wheel, { turn: wheel.goal, duration: 0.6, ease: 'back.out(1.7)', overwrite: true, onUpdate: place });
+      setActive(index);
+    };
+
+    const trigger = ScrollTrigger.create({
+      trigger: trackRef.current,
+      start: 'top top',
+      end: 'bottom bottom',
+      onRefresh: place,
+      onUpdate: ({ progress }) => {
+        if (spinning) return;
+        const raw = progress * COUNT - 0.5;
+        const index = gsap.utils.clamp(0, COUNT - 1, Math.round(raw));
+        wheel.lean = (raw - index) * 0.35;
+        if (index !== mod(wheel.goal)) turnTo(index);
+        else place();
+      },
+    });
+    const yOf = (index) => trigger.start + ((index + 0.5) / COUNT) * (trigger.end - trigger.start);
+
+    // Scroll, sentuhan, atau tombol apa pun menghentikan putaran dan mengambil alih roda.
+    const stopSpin = () => {
+      if (!spinning) return;
+      spinning.kill();
+      spinning = null;
+      wheel.goal = Math.round(wheel.turn);
+      turnTo(mod(wheel.goal));
+    };
+    const cancels = ['wheel', 'pointerdown', 'keydown'];
+    cancels.forEach((type) => window.addEventListener(type, stopSpin, { passive: true }));
+
+    controls.current = {
+      go: (index) => getLenis()?.scrollTo(yOf(index), { duration: 0.8 }),
+      spin: (onStop) => {
+        if (spinning) return;
+        const pick = mod(mod(wheel.goal) + 1 + Math.floor(Math.random() * (COUNT - 1)));
+        const steps = mod(pick - wheel.goal) + COUNT * 2;
+        wheel.lean = 0;
+        spinning = gsap.to(wheel, {
+          turn: wheel.goal + steps,
+          duration: 3.2,
+          ease: 'power3.out',
+          overwrite: true,
+          onUpdate: place,
+          onComplete: () => {
+            wheel.goal += steps;
+            setActive(pick);
+            playSound('lock');
+            getLenis()?.scrollTo(yOf(pick), { immediate: true, force: true });
+            spinning = null;
+            onStop(pick);
+          },
+        });
+      },
+    };
+
+    return () => {
+      cancels.forEach((type) => window.removeEventListener(type, stopSpin));
+      controls.current = {};
+    };
+  }, []);
+
+  useEffect(
+    () => () => {
+      player.current?.then((it) => it.destroy());
+      holdSound('spotify', false);
+    },
+    []
+  );
+
+  // Tombol speaker di navbar ikut menghentikan lagunya.
+  useEffect(() => {
+    if (!sound) player.current?.then((it) => it.pause());
+  }, [sound]);
+
+  const play = async (index) => {
+    const { track } = songs[index];
+    setLoaded(index);
+    setFailed(false);
+    const running = player.current;
+    // Bunyi antarmuka diam selama lagu diputar.
+    player.current ??= createPlayer(playerRef.current, track, (playing) => holdSound('spotify', playing));
+    try {
+      const it = await player.current;
+      if (!running) return;
+      it.loadEntity(track);
+      it.play();
+    } catch {
+      player.current = null;
+      setLoaded(null);
+      setFailed(true);
+    }
+  };
+
+  // Reduced motion tidak punya roda yang mengikuti scroll: judul langsung dipilih.
+  const select = (index) => (controls.current.go ? controls.current.go(index) : setActive(index));
+
+  const spin = () => controls.current.spin?.((index) => player.current && play(index));
+  const open = loaded !== null;
+
+  const keepColor = (index, color) =>
+    setColors((list) => {
+      const next = [...list];
+      next[index] = color;
+      return next;
+    });
+
+  return (
+    <div ref={ref} className="playlist ink">
+      <Curve edge="top" />
+      <div className="shell playlist-head">
+        <Wipe as="h2" className="impact impact--xl" text={'On\n*repeat*'} />
+        <Typed className="lead" text="Songs I keep coming back to. Scroll to turn the wheel, pick a title to play it." />
+      </div>
+
+      <div ref={trackRef} className="playlist-track" style={{ '--songs': COUNT }}>
+        <div className="playlist-stage">
+          <ContourCanvas />
+          <div className="playlist-glow" style={{ backgroundColor: colors[active] }} />
+
+          <div className="wheel">
+            <ol>
+              {songs.map(({ title, artist, track }, i) => (
+                <li key={track} className={i === active ? 'is-active' : ''} style={{ '--length': title.length }}>
+                  <button
+                    type="button"
+                    className="impact"
+                    aria-current={i === active}
+                    aria-label={`Play ${title} by ${artist}`}
+                    onFocus={(e) => e.target.matches(':focus-visible') && select(i)}
+                    onClick={() => {
+                      select(i);
+                      play(i);
+                    }}
+                  >
+                    {title}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <ul className="slides">
+            {songs.map((song, i) => (
+              <Slide key={song.track} song={song} i={i} active={active} near={near} onColor={keepColor} />
+            ))}
+          </ul>
+
+          <div className="deck">
+            <div ref={playerRef} className={`deck-player ${open ? 'is-open' : ''}`} />
+            {loaded !== active && (
+              <ActionButton icon={<FaPlay className="w-3 h-3" />} label={open ? `Play ${songs[active].title}` : undefined} onClick={() => play(active)}>
+                {!open && (failed ? 'Try again' : 'Play song')}
+              </ActionButton>
+            )}
+            <ActionButton
+              variant="line"
+              icon={<FaRandom className="w-4 h-4" />}
+              label="Spin the wheel"
+              data-sound="whoosh"
+              className="deck-spin"
+              onClick={spin}
+            >
+              {!open && 'Spin'}
+            </ActionButton>
+            {failed && <p className="deck-note">Spotify can&apos;t be reached right now.</p>}
+            <span className="label deck-count">
+              {number(active)} / {String(COUNT).padStart(2, '0')}
+            </span>
+          </div>
+        </div>
+      </div>
+      <Curve />
+    </div>
+  );
+};
+
+export default Playlist;

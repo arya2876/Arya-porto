@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { journeyPhotos, journeyStat, skillsIntro, statement } from '../../data/story';
 import { SIGNATURE, SKILLS_WORD } from '../../lib/strokes';
 import { gsap, useMotion } from '../../lib/motion';
+import { soundOnCross } from '../../lib/sound';
 import { setTone, useTone } from '../../lib/tone';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
 import SkillsLoop from '../ui/SkillsLoop';
@@ -72,6 +73,7 @@ const Journey = () => {
 
     if (desktop) timeline.to(rail, { x: () => window.innerWidth - rail.offsetWidth }, 0);
     timeline.fromTo('.shot-shift', { xPercent: desktop ? -12 : 0, yPercent: desktop ? 0 : -8 }, { xPercent: 0, yPercent: 0 }, 0);
+    return soundOnCross(track.querySelectorAll('.shot-frame'), 'shutter', { vertical: !desktop });
   }, []);
 
   return (
