@@ -94,7 +94,7 @@
   transition: transform 0.9s var(--ease);
 }
 .project-cover img,
-.project-reveal img {
+.project-reveal :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -119,9 +119,22 @@
   clip-path: ellipse(100% 0% at 50% 0%);
   transition: clip-path 0.75s var(--ease);
 }
-.project-reveal img {
+.project-reveal :is(img, video) {
   transform: scale(1.12);
   transition: transform 1.1s var(--ease);
+}
+.project-reveal video {
+  position: absolute;
+  inset: 0;
+}
+.project-mark {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.3rem;
+  background-color: color-mix(in srgb, var(--ink) 65%, transparent);
+  color: var(--muted);
 }
 .project-tags {
   display: grid;
@@ -160,7 +173,7 @@
   .project:hover .project-reveal {
     clip-path: ellipse(100% 130% at 50% 0%);
   }
-  .project:hover .project-reveal img {
+  .project:hover .project-reveal :is(img, video) {
     transform: none;
   }
   .project:hover .project-cover {
@@ -202,6 +215,10 @@
   width: 100%;
   margin-top: 1.5rem;
   border-radius: 0.75rem;
+}
+.detail-note {
+  margin-top: 0.5rem;
+  color: var(--muted);
 }
 .detail-columns {
   display: grid;

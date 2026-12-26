@@ -1,5 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
+import { mediaOf } from '../../data/projectMedia';
+import { prefersReducedMotion } from '../../lib/motion';
 import { useNavOnDark } from '../../lib/tone';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
 import { useSocialLinks } from '../../hooks/useSocialLinks';
@@ -10,6 +12,7 @@ import Curve from '../fx/Curve';
 import NotchedFrame from '../fx/NotchedFrame';
 import Sheet from '../fx/Sheet';
 import Wipe from '../fx/Wipe';
+import Listen from '../voice/Listen';
 import './Portfolio.css';
 
 /** "PS Rental Dashboard" -> "PS", "RENLE" -> "R": sampul bila tidak ada gambar. */
@@ -21,9 +24,34 @@ const initials = (title) => {
 
 const notch = (width) => ({ notchW: Math.min(width * 0.64, 250), notchH: 40, slant: 30, r: 13 });
 
+/** Video sampul berjalan selama kartunya disorot; di layar sentuh, selama kartunya terlihat. */
+const useCoverVideo = (cardRef) => {
+  const videoRef = useRef(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const card = cardRef.current;
+    const play = () => video.play().catch(() => {}); // mis. mode hemat daya: sampul diamnya tetap tampil
+    const pause = () => video.pause();
+
+    if (window.matchMedia('(hover: none)').matches) {
+      const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause()), { threshold: 0.4 });
+      observer.observe(card);
+      return () => observer.disconnect();
+    }
+    const listeners = { pointerenter: play, focus: play, pointerleave: pause, blur: pause };
+    Object.entries(listeners).forEach(([type, run]) => card.addEventListener(type, run));
+    return () => Object.entries(listeners).forEach(([type, run]) => card.removeEventListener(type, run));
+  }, [cardRef]);
+  return videoRef;
+};
+
 const ProjectCard = ({ project, category, order, onOpen }) => {
   const ref = useRef(null);
   const seen = useInViewOnce(ref);
+  const { cover, video } = mediaOf(project);
+  const videoRef = useCoverVideo(ref);
+  const image = cover ?? project.image;
 
   return (
     <button ref={ref} type="button" onClick={onOpen} className={`project ${seen ? 'is-seen' : ''}`} style={{ '--n': order % 3 }}>
@@ -36,11 +64,11 @@ const ProjectCard = ({ project, category, order, onOpen }) => {
         }
       >
         <span className="project-cover">
-          {project.image ? <img src={project.image} alt="" loading="lazy" /> : <span className="serif project-initials">{initials(project.title)}</span>}
+          {image ? <img src={image} alt="" loading="lazy" /> : <span className="serif project-initials">{initials(project.title)}</span>}
         </span>
         <span className="project-reveal" aria-hidden="true">
-          {project.image ? (
-            <img src={project.image} alt="" loading="lazy" />
+          {image ? (
+            <img src={image} alt="" loading="lazy" />
           ) : (
             <span className="impact project-tags">
               {(project.tags.length ? project.tags : project.technologies).slice(0, 4).map((tag) => (
@@ -48,7 +76,9 @@ const ProjectCard = ({ project, category, order, onOpen }) => {
               ))}
             </span>
           )}
+          {video && !prefersReducedMotion() && <video ref={videoRef} src={video} muted loop playsInline preload="none" />}
         </span>
+        {cover && <span className="label project-mark">Illustration</span>}
       </NotchedFrame>
       <span className="project-caption">
         <span className="impact project-title">{project.title}</span>
@@ -69,7 +99,9 @@ const Fact = ({ term, children }) =>
 
 /** Semua kolom proyek dari Admin Panel ditampilkan di sini. */
 const ProjectDetail = ({ project, category }) => {
-  const images = [...new Set([project.image, ...project.images].filter(Boolean))];
+  const { cover, alt, story, screenshots = [] } = mediaOf(project);
+  const own = [project.image, ...project.images].filter(Boolean);
+  const images = [...new Set(own.length ? own : screenshots)];
   const paragraphs = (project.fullDescription || project.description || '').split('\n').filter((line) => line.trim());
 
   return (
@@ -86,9 +118,16 @@ const ProjectDetail = ({ project, category }) => {
           </ActionButton>
         )}
       </div>
+      {story && <Listen story={story} />}
       {images.map((src) => (
         <img key={src} src={src} alt={`Screenshot of ${project.title}`} className="detail-image" />
       ))}
+      {!images.length && cover && (
+        <figure>
+          <img src={cover} alt={alt} className="detail-image" />
+          <figcaption className="label detail-note">Illustration</figcaption>
+        </figure>
+      )}
       <div className="detail-columns">
         <div className="detail-copy">
           {project.fullDescription && project.description && <p className="detail-summary">{project.description}</p>}

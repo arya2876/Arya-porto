@@ -9,6 +9,9 @@
   display: grid;
   gap: 1.5rem;
 }
+.playlist-all {
+  margin-top: 1.5rem;
+}
 @media (min-width: 992px) {
   .playlist-head {
     grid-template-columns: 1fr 1fr;

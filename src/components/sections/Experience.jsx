@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { portrait } from '../../data/story';
 import { SWOOSH } from '../../lib/strokes';
 import { gsap, useMotion, prefersReducedMotion } from '../../lib/motion';
 import { playSound } from '../../lib/sound';
@@ -90,8 +91,8 @@ const Split = ({ onPick }) => {
           ))}
         </div>
         <div className="split-portraits">
-          <img src="/images/hero-helmet.webp" alt="" className="split-half split-half--left" />
-          <img src="/images/hero-normal.webp" alt="" className="split-half split-half--right" />
+          <img src={portrait.helmet} alt="" className="split-half split-half--left" />
+          <img src={portrait.face} alt="" className="split-half split-half--right" />
         </div>
       </div>
     </div>

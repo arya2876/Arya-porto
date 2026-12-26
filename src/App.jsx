@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext';
@@ -6,6 +6,7 @@ import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import Layout from './components/layout/Layout';
 import VideoLoader from './components/ui/VideoLoader';
 import { startSound } from './lib/sound';
+import { useTour } from './lib/voice';
 import SmoothScrollProvider from './components/providers/SmoothScrollProvider';
 
 // Import sections directly (no lazy loading to prevent double loading).
@@ -35,8 +36,12 @@ const SECTION_COMPONENTS = {
 
 import { LoadingProvider, useLoading } from './context/LoadingContext';
 
+// Panel tur baru diunduh saat turnya dimulai.
+const TeamRadio = lazy(() => import('./components/voice/TeamRadio'));
+
 function AppContent() {
   const { isLoading, finishLoading } = useLoading();
+  const touring = useTour();
   useEffect(startSound, []);
 
   return (
@@ -61,6 +66,14 @@ function AppContent() {
           );
         })}
       </Layout>
+
+      <AnimatePresence>
+        {touring && (
+          <Suspense key="radio" fallback={null}>
+            <TeamRadio />
+          </Suspense>
+        )}
+      </AnimatePresence>
     </SmoothScrollProvider>
   );
 }

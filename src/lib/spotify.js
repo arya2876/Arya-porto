@@ -64,7 +64,7 @@ const loadApi = () => {
   return api;
 };
 
-/** Pasang player di dalam `host` lalu putar `link`. `onPlaying(boolean)` mengikuti pemutarannya. */
+/** Pasang player di dalam `host` lalu putar `link`. `onPlaying(boolean)` dipanggil tiap mulai dan berhenti. */
 export const createPlayer = async (host, link, onPlaying) => {
   const spotify = await loadApi();
   // Spotify mengganti elemen ini dengan iframe, jadi jangan pakai elemen milik React.
@@ -72,8 +72,14 @@ export const createPlayer = async (host, link, onPlaying) => {
   host.replaceChildren(slot);
   return new Promise((resolve) => {
     spotify.createController(slot, { url: link, width: '100%', height: 80, theme: 'dark' }, (player) => {
-      // Saat lagunya habis isPaused tetap false, jadi posisinya ikut dicek.
-      player.addListener('playback_update', ({ data }) => onPlaying(!data.isPaused && data.position < data.duration));
+      let playing = false;
+      player.addListener('playback_update', ({ data }) => {
+        // Saat lagunya habis isPaused tetap false, jadi posisinya ikut dicek.
+        const now = !data.isPaused && data.position < data.duration;
+        if (now === playing) return;
+        playing = now;
+        onPlaying(playing);
+      });
       player.play();
       resolve(player);
     });

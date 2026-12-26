@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { FaCode } from 'react-icons/fa';
+import { FaCode, FaHeadset } from 'react-icons/fa';
 import { heroRows } from '../../data/story';
 import { SIGNATURE } from '../../lib/strokes';
 import { drawStrokes, gsap, useMotion } from '../../lib/motion';
 import { setTone } from '../../lib/tone';
+import { startTour } from '../../lib/voice';
 import { scrollToId } from '../../utils/smoothScroll';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
 import { useSocialList } from '../../hooks/useSocialLinks';
 import { useLoading } from '../../context/LoadingContext';
 import CatPawButton from '../ui/CatPawButton';
+import ActionButton from '../fx/ActionButton';
 import HelmetReveal from '../fx/HelmetReveal';
 import Magnetic from '../fx/Magnetic';
 import NotchedFrame from '../fx/NotchedFrame';
@@ -152,6 +154,9 @@ const Hero = () => {
           </NotchedFrame>
 
           <div className="hero-contact">
+            <ActionButton variant="line" icon={<FaHeadset className="w-4 h-4" />} data-sound="" className="hero-radio" onClick={startTour}>
+              Team radio tour
+            </ActionButton>
             <Magnetic>
               <CatPawButton onClick={() => scrollToId('contact')} className="race-btn race-btn--line hero-cat">
                 Contact

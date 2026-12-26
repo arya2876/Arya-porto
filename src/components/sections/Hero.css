@@ -219,6 +219,7 @@
   display: grid;
   gap: 0.45rem;
 }
+.hero-radio,
 .hero-cat {
   width: 100%;
   background-color: color-mix(in srgb, var(--bg) 70%, transparent);
@@ -231,6 +232,7 @@
   background-color: color-mix(in srgb, var(--bg) 70%, transparent);
 }
 @media (hover: hover) {
+  .hero-radio:hover,
   .hero-cat:hover,
   .hero-socials .race-btn:hover {
     background-color: var(--fg);
@@ -251,9 +253,10 @@
   }
   .hero-card .notched-label .label,
   .hero-card .notched-body,
+  .hero-radio,
   .hero-cat,
   .hero-socials .race-btn {
-    background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+    background-color: var(--bg);
   }
 }
 @media (max-width: 640px) {
@@ -264,5 +267,8 @@
   .hero-socials {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+  .hero-socials .race-btn {
+    width: 100%;
   }
 }

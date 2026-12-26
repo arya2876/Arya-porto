@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaPlay, FaRandom } from 'react-icons/fa';
-import { songs } from '../../data/playlist';
+import { fullPlaylist, songs } from '../../data/playlist';
 import { gsap, ScrollTrigger, useMotion } from '../../lib/motion';
-import { holdSound, playSound, useSound } from '../../lib/sound';
+import { holdSound, playSound } from '../../lib/sound';
 import { createPlayer, fetchArtwork, largeCover, vividColor } from '../../lib/spotify';
 import { useNavOnDark } from '../../lib/tone';
 import { getLenis } from '../../utils/smoothScroll';
@@ -83,7 +83,6 @@ const Playlist = () => {
   const [colors, setColors] = useState([]);
   const [loaded, setLoaded] = useState(null); // lagu yang ada di player
   const [failed, setFailed] = useState(false);
-  const sound = useSound();
   useNavOnDark(ref);
 
   useMotion(trackRef, () => {
@@ -180,18 +179,14 @@ const Playlist = () => {
     []
   );
 
-  // Tombol speaker di navbar ikut menghentikan lagunya.
-  useEffect(() => {
-    if (!sound) player.current?.then((it) => it.pause());
-  }, [sound]);
-
   const play = async (index) => {
     const { track } = songs[index];
     setLoaded(index);
     setFailed(false);
     const running = player.current;
     // Bunyi antarmuka diam selama lagu diputar.
-    player.current ??= createPlayer(playerRef.current, track, (playing) => holdSound('spotify', playing));
+    const pause = () => player.current?.then((it) => it.pause());
+    player.current ??= createPlayer(playerRef.current, track, (playing) => holdSound('spotify', playing, pause));
     try {
       const it = await player.current;
       if (!running) return;
@@ -222,7 +217,12 @@ const Playlist = () => {
       <Curve edge="top" />
       <div className="shell playlist-head">
         <Wipe as="h2" className="impact impact--xl" text={'On\n*repeat*'} />
-        <Typed className="lead" text="Songs I keep coming back to. Scroll to turn the wheel, pick a title to play it." />
+        <div>
+          <Typed className="lead" text="Songs I keep coming back to. Scroll to turn the wheel, pick a title to play it." />
+          <ActionButton href={fullPlaylist} external variant="line" className="playlist-all">
+            Full playlist on Spotify
+          </ActionButton>
+        </div>
       </div>
 
       <div ref={trackRef} className="playlist-track" style={{ '--songs': COUNT }}>

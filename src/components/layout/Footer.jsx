@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { FaArrowUp } from 'react-icons/fa';
 import { NAV_ITEMS } from '../../data/navigation';
-import { footerLine } from '../../data/story';
+import { footerLine, portrait } from '../../data/story';
 import { SIGNATURE } from '../../lib/strokes';
 import { panelPath } from '../../lib/shapes';
 import { gsap, useMotion } from '../../lib/motion';
@@ -81,7 +81,7 @@ const Footer = () => {
         <div className="footer-logos" aria-hidden="true" {...{ inert: '' }}>
           <SkillsLoop rows={[1]} />
         </div>
-        <img src="/images/hero-helmet.webp" alt="" loading="lazy" className="footer-portrait" />
+        <img src={portrait.helmet} alt="" loading="lazy" className="footer-portrait" />
         <ActionButton href={`mailto:${personalInfo.email}`} className="footer-cta">
           Start a project
         </ActionButton>

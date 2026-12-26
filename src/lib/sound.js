@@ -18,7 +18,7 @@ let audio;
 let loading;
 let delay = 0;
 let quietUntil = 0;
-const holds = new Set();
+const holds = new Map(); // yang sedang berbunyi -> cara menghentikannya
 const last = {};
 const listeners = new Set();
 
@@ -70,10 +70,17 @@ export const hushSound = (seconds) => {
   if (context) quietUntil = context.currentTime + seconds;
 };
 
-/** Senyap selama `active`, mis. ketika lagu atau rekaman suara sedang diputar. */
-export const holdSound = (key, active) => {
-  if (active) holds.add(key);
-  else holds.delete(key);
+/**
+ * Senyap selama `active`, yaitu ketika lagu atau rekaman suara sedang diputar.
+ * Keduanya tidak pernah bersamaan: yang baru menghentikan yang lama lewat `stop`.
+ */
+export const holdSound = (key, active, stop) => {
+  if (!active) {
+    holds.delete(key);
+    return;
+  }
+  holds.forEach((stopOther, other) => other !== key && stopOther());
+  holds.set(key, stop);
 };
 
 export const setSound = (value) => {
@@ -81,6 +88,7 @@ export const setSound = (value) => {
   localStorage.setItem(STORE, value ? 'on' : 'off');
   listeners.forEach((notify) => notify());
   if (value) return wake();
+  holds.forEach((stop) => stop()); // lagu dan rekaman suara ikut berhenti
   return context?.suspend();
 };
 

@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { createGL, NOISE } from '../../lib/gl';
 import { gsap, prefersReducedMotion, whileVisible } from '../../lib/motion';
 import { useLoading } from '../../context/LoadingContext';
+import { portrait } from '../../data/story';
 
 /* Kolam kecil berisi jejak kursor: tiap langkah memudar sambil hanyut sedikit. */
 const TRAIL = `
@@ -236,8 +237,8 @@ const HelmetReveal = forwardRef(function HelmetReveal({ alt }, ref) {
 
   return (
     <div ref={hostRef} className={`helmet ${live ? 'is-live' : ''} ${locked ? 'is-locked' : ''}`}>
-      <img ref={faceRef} src="/images/hero-normal.webp" alt={alt} draggable={false} />
-      <img ref={helmetRef} src="/images/hero-helmet.webp" alt="" className="helmet-on" draggable={false} />
+      <img ref={faceRef} src={portrait.face} alt={alt} draggable={false} />
+      <img ref={helmetRef} src={portrait.helmet} alt="" className="helmet-on" draggable={false} />
       <button
         type="button"
         className="helmet-toggle"

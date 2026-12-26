@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaDownload, FaMoon, FaSun, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
+import { FaDownload, FaHeadset, FaMoon, FaSun, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
 import { NAV_ITEMS } from '../../data/navigation';
 import { scrollToId, getLenis } from '../../utils/smoothScroll';
 import { ScrollTrigger } from '../../lib/motion';
 import { playSound, setSound, useSound } from '../../lib/sound';
+import { startTour } from '../../lib/voice';
 import { useTheme } from '../../hooks/useTheme';
 import { useSocialList } from '../../hooks/useSocialLinks';
 import { useLoading } from '../../context/LoadingContext';
@@ -66,6 +67,11 @@ const NavMenu = () => {
     setOpen(false);
     // Tunggu cleanup di atas menyalakan Lenis lagi sebelum scroll.
     requestAnimationFrame(() => scrollToId(id));
+  };
+
+  const tour = () => {
+    setOpen(false);
+    startTour();
   };
 
   const toggleSound = async () => {
@@ -172,6 +178,10 @@ const NavMenu = () => {
           <a href={`mailto:${personalInfo.email}`} className="label">
             <RollText>{personalInfo.email}</RollText>
           </a>
+          <button type="button" className="label menu-radio" data-sound="" onClick={tour}>
+            <FaHeadset className="w-4 h-4" />
+            <RollText>Team radio tour</RollText>
+          </button>
           <div className="menu-tools">{tools('menu')}</div>
         </div>
       </div>
