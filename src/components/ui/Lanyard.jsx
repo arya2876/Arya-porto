@@ -25,11 +25,22 @@ export default function Lanyard({
   fov = 20, 
   transparent = true 
 }) {
+  const stageRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  // Fisika dan gambar 3D hanya berjalan selama kartu dekat dengan layar.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '400px 0px' });
+    observer.observe(stageRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="relative z-0 w-full h-[500px] flex flex-col lg:flex-row justify-center items-center gap-6 lg:gap-8">
       {/* 3D Canvas with Lanyard */}
-      <div className="w-full lg:w-1/2 h-[250px] lg:h-full flex justify-center items-center">
+      <div ref={stageRef} className="w-full lg:w-1/2 h-[250px] lg:h-full flex justify-center items-center">
         <Canvas
+          frameloop={visible ? 'always' : 'never'}
           camera={{ position: position, fov: fov }}
           gl={{ alpha: transparent }}
           onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}

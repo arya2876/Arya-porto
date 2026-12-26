@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createGL, NOISE } from '../../lib/gl';
 import { prefersReducedMotion, whileVisible } from '../../lib/motion';
+import { pageCovered } from '../../lib/tone';
 
 const FRAGMENT = `
 in vec2 vUv;
@@ -110,8 +111,9 @@ const ContourCanvas = ({ page = false }) => {
 
     let lastScroll = -1;
     const stop = whileVisible(host, (time, delta) => {
-      // Gerak diamnya sangat pelan: cukup 30 fps. Saat scroll tetap penuh.
-      const moving = window.scrollY !== lastScroll || pointer.target - pointer.push > 0.02;
+      if (page && pageCovered()) return;
+      // Gerak diamnya sangat pelan: cukup 30 fps. Latar halaman ikut scroll, jadi penuh.
+      const moving = (page && window.scrollY !== lastScroll) || pointer.target - pointer.push > 0.02;
       lastScroll = window.scrollY;
       skip = !skip && !moving;
       if (!skip) render(time, moving ? delta : delta * 2);

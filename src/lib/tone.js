@@ -24,25 +24,41 @@ export const useTone = (ref, tone) => {
   }, [ref, tone]);
 };
 
+let covered = false;
+/** true selama section berlatar solid menutup seluruh layar: latar halaman tidak perlu digambar. */
+export const pageCovered = () => covered;
+
 /**
- * Section berlatar solid (Portfolio, panel footer) tidak mengikuti tone global,
- * jadi navbar perlu diberi tahu kapan ia sedang berada di atasnya. `inset(lebar)`
- * = tinggi bagian atas elemen yang belum menutup navbar (takik panel footer).
+ * Section berlatar solid (Portfolio, Playlist, panel footer) tidak mengikuti
+ * tone global, jadi navbar perlu diberi tahu kapan ia sedang berada di atasnya.
+ * `inset(lebar)` = tinggi bagian atas elemen yang belum menutup navbar (takik
+ * panel footer).
  */
 export const useNavOnDark = (ref, inset) => {
   useEffect(() => {
     const root = document.documentElement;
-    const trigger = ScrollTrigger.create({
+    const from = () => `top+=${inset?.(ref.current.offsetWidth) ?? 0}`;
+    const nav = ScrollTrigger.create({
       trigger: ref.current,
-      start: () => `top+=${inset?.(ref.current.offsetWidth) ?? 0} 44px`,
+      start: () => `${from()} 44px`,
       end: 'bottom 44px',
       onToggle: (self) => {
         if (self.isActive) root.dataset.nav = 'dark';
         else delete root.dataset.nav;
       },
     });
+    const screen = ScrollTrigger.create({
+      trigger: ref.current,
+      start: () => `${from()} top`,
+      end: 'bottom bottom',
+      onToggle: (self) => {
+        covered = self.isActive;
+      },
+    });
     return () => {
-      trigger.kill();
+      nav.kill();
+      screen.kill();
+      covered = false;
       delete root.dataset.nav;
     };
   }, [ref, inset]);
