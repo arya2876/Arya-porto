@@ -13,10 +13,10 @@ export const statement =
 export const skillsIntro =
   'Comfortable across the stack, from responsive frontend interfaces to database design and cloud deployment, with cloud certifications from GCP and AWS.';
 
-/** Potret besar dengan livery AW: Hero, About, Experience, dan Footer. */
+/** Potret besar: Hero, About, Experience, dan Footer. */
 export const portrait = {
-  face: '/images/portrait-face.webp',
-  helmet: '/images/portrait-helmet.webp',
+  face: '/images/hero-normal.webp',
+  helmet: '/images/hero-helmet.webp',
 };
 
 /**

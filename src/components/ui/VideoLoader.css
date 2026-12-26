@@ -1,0 +1,244 @@
+/* Layar pembuka. --gate-x, -y, -w, -h = elemen yang sedang dibingkai, diukur di
+   VideoLoader.jsx. Didaftarkan sebagai panjang supaya garis, titik, dan jendelanya
+   bergerak dari satu nilai yang sama. */
+@property --gate-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --gate-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --gate-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --gate-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  overflow: hidden;
+  background-color: #000;
+  user-select: none;
+  cursor: default;
+}
+.gate-corner {
+  position: absolute;
+  color: var(--muted);
+}
+.gate-corner:nth-child(1) {
+  top: var(--gutter);
+  right: var(--gutter);
+}
+.gate-corner:nth-child(2) {
+  bottom: var(--gutter);
+  left: var(--gutter);
+}
+.gate-corner:nth-child(3) {
+  right: var(--gutter);
+  bottom: var(--gutter);
+}
+
+.gate-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+.gate-logo {
+  width: min(44rem, 78vw, 110svh);
+}
+.gate-logo video {
+  width: 100%;
+  aspect-ratio: 1228 / 454;
+}
+.gate-status {
+  display: flex;
+  justify-content: space-between;
+  justify-self: stretch;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.gate-enter {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: clamp(1.5rem, 6svh, 3.5rem);
+  padding: 0.75rem;
+}
+@media (min-width: 640px) {
+  .gate-enter {
+    grid-auto-flow: column;
+  }
+}
+
+/* --- Garis bantu dan titik di persilangannya ------------------------------ */
+.gate-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gate-lines > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.gate-lines i {
+  background-color: rgba(226, 232, 240, 0.24);
+}
+.gate-lines i:nth-of-type(-n + 2) {
+  width: 100%;
+  height: 1px;
+}
+/* Yang tegak berhenti sebelum tulisan di pojok. */
+.gate-lines i:nth-of-type(n + 3) {
+  top: 3.5rem;
+  width: 1px;
+  height: calc(100% - 7rem);
+}
+.gate-lines b {
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 -3px;
+  border: 1px solid #94a3b8;
+  border-radius: 50%;
+  background-color: #000;
+}
+.gate-lines i:nth-of-type(1) {
+  translate: 0 var(--gate-y);
+}
+.gate-lines i:nth-of-type(2) {
+  translate: 0 calc(var(--gate-y) + var(--gate-h));
+}
+.gate-lines i:nth-of-type(3) {
+  translate: var(--gate-x) 0;
+}
+.gate-lines i:nth-of-type(4) {
+  translate: calc(var(--gate-x) + var(--gate-w)) 0;
+}
+.gate-lines b:nth-of-type(1) {
+  translate: var(--gate-x) var(--gate-y);
+}
+.gate-lines b:nth-of-type(2) {
+  translate: calc(var(--gate-x) + var(--gate-w)) var(--gate-y);
+}
+.gate-lines b:nth-of-type(3) {
+  translate: var(--gate-x) calc(var(--gate-y) + var(--gate-h));
+}
+.gate-lines b:nth-of-type(4) {
+  translate: calc(var(--gate-x) + var(--gate-w)) calc(var(--gate-y) + var(--gate-h));
+}
+
+/* --- Jendela sapaan ------------------------------------------------------- */
+.gate-window {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  clip-path: inset(
+    var(--gate-y) calc(100% - var(--gate-x) - var(--gate-w)) calc(100% - var(--gate-y) - var(--gate-h)) var(--gate-x)
+  );
+  background-image: linear-gradient(#05080f 8%, #0b1a3d 38%, #1d4ea3 62%, #4a90e2 78%, #cfe2f8 100%);
+  color: #f1f5f9;
+  font-family: var(--font-impact);
+  line-height: 1;
+  text-align: center;
+}
+.gate--open .gate-window {
+  visibility: visible;
+}
+.gate-window > * {
+  grid-area: 1 / 1;
+}
+.gate-window .typed.is-typing .typed-done::after {
+  width: 0.03em;
+  height: 0.84em;
+  margin-top: 0.1em;
+  background-color: currentColor;
+}
+.gate-hello {
+  font-size: min(19vw, 34svh, 14rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+.gate-name {
+  display: grid;
+  gap: 0.6rem;
+  font-size: min(13.2vw, 24svh, 9.5rem);
+  letter-spacing: -0.045em;
+}
+.gate-name b {
+  font-weight: 800;
+}
+.gate-name p:first-child {
+  font-size: 0.24em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.gate-name .label {
+  margin-top: 0.6rem;
+  opacity: 0;
+}
+.gate-name .label.is-in {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gate-lines i {
+    animation: gate-draw 0.9s var(--ease) backwards;
+  }
+  .gate-lines i:nth-of-type(-n + 2) {
+    --from: 0 1;
+  }
+  .gate-lines i:nth-of-type(n + 3) {
+    --from: 1 0;
+    animation-delay: 0.15s;
+  }
+  .gate-lines b {
+    --from: 0;
+    animation: gate-draw 0.45s var(--ease) 0.7s backwards;
+  }
+  /* Baru bergeser setelah posisi pertamanya terpasang. */
+  .gate:not(.gate--logo) {
+    transition: 0.75s var(--ease);
+    transition-property: --gate-x, --gate-y, --gate-w, --gate-h;
+  }
+  .gate-hello {
+    transition:
+      opacity 0.3s,
+      translate 0.45s var(--ease);
+  }
+  .gate-hello.is-gone {
+    translate: 0 0.35em;
+  }
+  .gate-name p:first-child {
+    animation: gate-rise 0.5s var(--ease) backwards;
+  }
+  .gate-name .label {
+    transition: opacity 0.4s;
+  }
+}
+.gate-hello.is-gone {
+  opacity: 0;
+}
+@keyframes gate-draw {
+  from {
+    scale: var(--from);
+  }
+}
+@keyframes gate-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+}

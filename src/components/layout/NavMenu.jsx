@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FaDownload, FaHeadset, FaMoon, FaSun, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
 import { NAV_ITEMS } from '../../data/navigation';
 import { scrollToId, getLenis } from '../../utils/smoothScroll';
@@ -45,7 +46,7 @@ const NavMenu = () => {
 
   useEffect(() => {
     if (!open) return undefined;
-    const page = document.querySelectorAll('main, footer');
+    const page = document.querySelectorAll('main, footer, .radio');
     const burger = headerRef.current.querySelector('.nav-burger');
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
 
@@ -70,8 +71,9 @@ const NavMenu = () => {
   };
 
   const tour = () => {
-    setOpen(false);
+    flushSync(() => setOpen(false)); // cleanup di atas mengembalikan fokus dulu, baru kartunya mengambil alih
     startTour();
+    document.querySelector('.radio-mover')?.focus({ preventScroll: true }); // tur yang tadinya dijeda
   };
 
   const toggleSound = async () => {

@@ -31,6 +31,7 @@ export const pauseVoice = () => audio.pause();
 export const voiceTime = () => audio.currentTime;
 
 const follow = () => {
+  if (!state.src) audio.pause(); // tombol media di keyboard melanjutkan tur yang sudah ditutup
   const playing = !audio.paused;
   change({ playing, ended: audio.ended });
   holdSound('voice', playing, pauseVoice);
@@ -61,12 +62,20 @@ export const setLanguage = (language) => {
 /** Tur Team Radio berlangsung selama rekamannya terpasang di pemutar. */
 const RADIO = '/audio/radio-';
 export const radioFile = (language) => `${RADIO}${language}.mp3`;
-export const useTour = () => useVoice().src.startsWith(RADIO);
-export const startTour = () => playVoice(radioFile(state.language), 0);
+let tours = 0;
+/** Nomor turnya, supaya tiap tur memakai kartu baru; false kalau tidak ada tur. */
+export const useTour = () => useVoice().src.startsWith(RADIO) && tours;
+export const startTour = () => {
+  if (!state.src.startsWith(RADIO)) tours += 1;
+  playVoice(radioFile(state.language), 0);
+};
 export const closeTour = () => {
   audio.pause();
   change({ src: '' });
 };
+
+/** Player lagu untuk tur, diisi section Playlist: { cue(lagu) -> player, show(lagu, detik), stop() }. */
+export const jukebox = { current: null };
 
 /** Kata dan detik sebuah rekaman, { en, id }; null selama belum terunduh. */
 export const useTimes = (url) => {

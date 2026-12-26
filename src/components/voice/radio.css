@@ -1,0 +1,370 @@
+/* Kartu Team Radio, meniru grafis radio di siaran F1: kartu gelap yang
+   menggantung pada tab merah, nomor section di depan gelombang suara, lalu
+   kutipannya. Ayunan kartu, --loud, dan gelombangnya diatur radioCard.js. */
+.radio {
+  --radio: #f0263d;
+  --card: #07090f;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --room: 20.5rem; /* jarak engselnya dari tepi bawah layar */
+  position: fixed;
+  inset: 0 var(--gutter);
+  z-index: 50;
+  container-type: inline-size;
+  pointer-events: none;
+}
+/* --side: 1 = di kanan layar, 0 = di kiri. --lift: jarak naik dari tempat biasanya. */
+.radio-mover {
+  --side: 1;
+  --lift: 0rem;
+  position: absolute;
+  top: max(4.5rem, 100% - var(--room));
+  width: min(21.5rem, 100%);
+  pointer-events: auto;
+  translate: calc(var(--side) * (100cqw - 100%)) calc(var(--lift) * -1);
+}
+/* Hanya tujuan fokus, bukan tombol. Tanpa ini Safari membingkai seluruh kartunya. */
+.radio-mover:focus-visible {
+  outline: none;
+}
+/* Kartu yang sedang terlipat tidak menghalangi tombol di baliknya. */
+.radio.is-leaving .radio-mover {
+  pointer-events: none;
+}
+.radio-mover[data-section='about'] {
+  --side: 0;
+}
+/* Pas di antara judul yang aktif dan player Spotify. */
+.radio-mover[data-section='playlist'] {
+  --side: 0;
+  --lift: 2.8rem;
+}
+@media (min-width: 992px) {
+  .radio-mover[data-section='contact'] {
+    --side: 0; /* form-nya di kanan */
+  }
+}
+
+/* --- Tab: tombol di kiri, label merah di kanan ---------------------------- */
+.radio-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.2rem;
+  touch-action: none;
+}
+.radio-tabs button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background-color: var(--card);
+  box-shadow: none;
+  color: #cbd5e1;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.radio-tabs svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.radio-tabs .voice-language {
+  gap: inherit;
+}
+.radio-tabs .chip {
+  color: #94a3b8;
+}
+.radio-tabs .chip[aria-pressed='true'] {
+  background-color: var(--card);
+  box-shadow: inset 0 2px 0 var(--radio);
+  color: #fff;
+}
+.radio-tabs p {
+  margin-left: auto;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background-color: #dd1a30;
+  color: #fff;
+}
+@media (hover: hover) {
+  .radio-tabs button:hover {
+    background-color: #dd1a30;
+    color: #fff;
+  }
+}
+
+/* --- Kartu ---------------------------------------------------------------- */
+.radio-card {
+  position: relative;
+  padding: 0.9rem 1rem 1.1rem;
+  border-radius: 0 0 0.4rem 0.4rem;
+  background-color: var(--card);
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-family: var(--font-impact);
+  text-transform: uppercase;
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+.radio-card i {
+  font-style: normal;
+}
+.radio-title {
+  font-size: 2.15rem;
+  font-weight: 850;
+  font-stretch: 112%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+.radio-title span {
+  display: block;
+}
+.radio-title span:first-child {
+  color: var(--radio);
+}
+.radio-title i {
+  display: inline-block;
+}
+
+.radio-band {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 4.6rem;
+  margin-inline: -1rem;
+  padding: 0 1rem 0.3rem;
+}
+.radio-band::before,
+.radio-band canvas {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.radio-band::before {
+  background-image: radial-gradient(70% 90% at 55% 100%, var(--radio), transparent);
+  opacity: calc(0.12 + var(--loud, 0) * 0.4);
+}
+/* Gelombangnya memudar di balik nomor supaya angkanya tetap terbaca. */
+.radio-band canvas {
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.15), #000 45%);
+}
+.radio-lap {
+  position: relative;
+  display: flex;
+  height: 1em;
+  overflow: hidden;
+  font-size: 4.4rem;
+  font-weight: 900;
+  font-stretch: 95%;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--radio);
+  transform-origin: 0 100%;
+  scale: calc(1 + var(--loud, 0) * 0.07);
+}
+.radio-lap > span:last-child {
+  display: grid;
+  height: max-content;
+  transform: translateY(calc(var(--n) * -1em));
+}
+.radio-band img {
+  position: relative;
+  height: 1.9rem;
+  margin-bottom: 1rem;
+}
+/* Garis dasar gelombang, satu ruas untuk tiap section yang sudah dilewati. */
+.radio-laps {
+  display: flex;
+  gap: 3px;
+  margin-inline: -1rem;
+}
+.radio-laps i {
+  flex: 1;
+  height: 3px;
+  background-color: rgba(240, 38, 61, 0.3);
+  transition: background-color 0.5s var(--ease);
+}
+.radio-laps .is-done {
+  background-color: #ff6b7b;
+}
+
+/* --- Kutipan -------------------------------------------------------------- */
+.radio-quote {
+  height: 0;
+  margin-bottom: -0.2rem;
+  overflow: hidden;
+}
+.radio-quote p {
+  padding-top: 0.95rem;
+  font-size: 1.06rem;
+  font-weight: 800;
+  font-stretch: 108%;
+  line-height: 1.24;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--radio);
+}
+.radio-quote b {
+  color: #fff;
+  font-weight: inherit;
+}
+.radio-quote .voice-words::before {
+  content: '\201C';
+}
+.radio-quote .voice-words::after {
+  content: '\201D';
+}
+.radio-quote .voice-words:not(:has(.is-said, .is-now))::before,
+.radio-quote .voice-words:has(span:last-child:not(.is-said, .is-now))::after,
+.radio-quote .voice-words span {
+  opacity: 0;
+}
+.radio-quote .voice-words span {
+  display: inline-block;
+}
+.radio-quote .voice-words :is(.is-said, .is-now) {
+  color: inherit;
+  opacity: 1;
+}
+.radio-quote .voice-words .is-now {
+  color: #fff;
+}
+
+/* --- HP dan layar pendek: namanya satu baris supaya kartunya pendek -------- */
+@media (max-width: 639px), (max-height: 48rem) {
+  .radio {
+    --room: 16.75rem;
+  }
+  .radio-mover {
+    top: max(3.25rem, 100% - var(--room)); /* di HP mendatar: tepat di bawah nama situs */
+  }
+  .radio-mover[data-section='playlist'] {
+    --lift: 3.4rem;
+  }
+  .radio-tabs button {
+    width: 2.75rem;
+    height: 2.5rem;
+  }
+  .radio-tabs p {
+    padding-block: 0.8rem;
+  }
+  .radio-title {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.3em;
+    font-size: 1.6rem;
+  }
+  .radio-band {
+    height: 3.7rem;
+  }
+  .radio-lap {
+    font-size: 3.6rem;
+  }
+  .radio-band img {
+    height: 1.5rem;
+    margin-bottom: 0.8rem;
+  }
+  .radio-quote p {
+    font-size: min(1.06rem, 4.5vw);
+  }
+}
+/* HP pendek atau mendatar: di section playlist gelombangnya dilipat, supaya foto artis, nama,
+   logo Spotify, dan player-nya tetap terlihat. */
+@media (max-width: 639px) and (max-height: 46rem), (max-height: 26rem) {
+  .radio-mover[data-section='playlist'] {
+    --lift: -0.3rem;
+  }
+  [data-section='playlist'] .radio-band {
+    height: 0;
+    padding-block: 0;
+    overflow: hidden;
+  }
+}
+
+/* --- Gerak ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .radio-mover {
+    transition: translate 1s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .radio-tabs p {
+    transform-origin: 100% 100%;
+    animation: radio-tab 0.5s var(--spring) backwards;
+  }
+  .radio-tabs button {
+    transform-origin: 50% 100%;
+    animation: radio-pop 0.45s var(--spring) backwards;
+  }
+  .radio-tabs > button:first-child {
+    animation-delay: 0.8s;
+  }
+  .radio-tabs .chip {
+    animation-delay: 0.88s;
+  }
+  .radio-tabs .chip:last-child {
+    animation-delay: 0.96s;
+  }
+  .radio-tabs > button:not(:first-child) {
+    animation-delay: 1.04s;
+  }
+  .radio-title i {
+    animation: radio-drop 0.6s var(--spring) calc(0.35s + var(--i) * 45ms) backwards;
+  }
+  .radio-title span:last-child i {
+    animation-delay: calc(0.5s + var(--i) * 45ms);
+  }
+  .radio-band img {
+    animation: radio-pop 0.7s var(--spring) 0.75s backwards;
+  }
+  .radio-lap > span:last-child {
+    transition: transform 0.8s var(--spring);
+  }
+  .radio-band {
+    transition: height 0.5s var(--ease);
+  }
+  .radio-quote {
+    transition: height 0.55s cubic-bezier(0.3, 1.45, 0.5, 1);
+  }
+  .radio-quote > div > p:not(.voice-words) {
+    animation: radio-drop 0.6s var(--spring) backwards;
+  }
+  .radio-quote .voice-words span {
+    scale: 0.4;
+    transition:
+      opacity 0.12s,
+      scale 0.4s var(--spring),
+      color 0.35s;
+  }
+  .radio-quote .voice-words :is(.is-said, .is-now) {
+    scale: 1;
+  }
+  .radio.is-leaving .radio-tabs > * {
+    animation: radio-fold 0.22s var(--ease) 0.3s forwards;
+  }
+}
+@keyframes radio-tab {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes radio-pop {
+  from {
+    scale: 0;
+  }
+}
+@keyframes radio-fold {
+  to {
+    scale: 0;
+  }
+}
+@keyframes radio-drop {
+  from {
+    opacity: 0;
+    translate: 0 -1em;
+    rotate: -18deg;
+  }
+}

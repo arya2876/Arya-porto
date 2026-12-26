@@ -1,22 +1,24 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { setLanguage, useSpoken, useVoice } from '../../lib/voice';
 import './voice.css';
 
 const LANGUAGES = { en: 'English', id: 'Bahasa Indonesia' };
 
-/** Teks rekaman; tiap kata menyala saat diucapkan. */
+/** Teks rekaman; tiap kata menyala saat diucapkan. Yang belum pernah diputar tampil utuh. */
 export const VoiceWords = ({ words, active }) => {
   const { language } = useVoice();
-  const at = useSpoken(
+  const spoken = useSpoken(
     useMemo(() => words.map(([, start]) => start), [words]),
     active
   );
+  const at = spoken < 0 && !active ? words.length : spoken;
   return (
     <p lang={language} className="voice-words">
       {words.map(([word], i) => (
-        <span key={i} className={i < at ? 'is-said' : i === at ? 'is-now' : undefined}>
-          {word}{' '}
-        </span>
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          <span className={i < at ? 'is-said' : i === at ? 'is-now' : undefined}>{word}</span>
+        </Fragment>
       ))}
     </p>
   );

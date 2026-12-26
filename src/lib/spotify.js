@@ -4,6 +4,7 @@
  */
 const OEMBED = 'https://open.spotify.com/oembed?url=';
 const PLAYER_API = 'https://open.spotify.com/embed/iframe-api/v1';
+const PATIENCE = 12000; // ms menunggu player-nya siap
 
 // Sesekali Spotify menolak satu permintaan, jadi yang gagal diulang dulu.
 const requestArtwork = async (link, retries = 2) => {
@@ -49,39 +50,52 @@ export const vividColor = (image) => {
 };
 
 let api;
+/** Skrip resminya, atau undefined kalau tidak tiba; dicoba lagi pada klik berikutnya. */
 const loadApi = () => {
-  api ??= new Promise((resolve, reject) => {
-    window.onSpotifyIframeApiReady = resolve;
+  api ??= new Promise((resolve) => {
     const script = document.createElement('script');
-    script.src = PLAYER_API;
-    script.onerror = () => {
-      api = undefined; // boleh dicoba lagi pada klik berikutnya
+    const finish = (spotify) => {
+      clearTimeout(timer);
+      resolve(spotify);
+      if (spotify) return;
+      api = undefined;
+      window.SpotifyIframeConfig = undefined; // tanda "sudah dipasang" milik skripnya
       script.remove();
-      reject(new Error('Player Spotify tidak bisa dimuat'));
     };
+    const timer = setTimeout(finish, PATIENCE);
+    window.onSpotifyIframeApiReady = finish;
+    script.src = PLAYER_API;
+    script.onerror = () => finish();
     document.head.append(script);
   });
   return api;
 };
 
-/** Pasang player di dalam `host` lalu putar `link`. `onPlaying(boolean)` dipanggil tiap mulai dan berhenti. */
+/**
+ * Pasang player berisi `link` di dalam `host`. Selesai saat siap diputar, atau dengan
+ * undefined kalau Spotify tidak menjawab. `onPlaying(boolean)` dipanggil tiap mulai dan berhenti.
+ *
+ * Satu player untuk satu lagu: kalau lagunya diganti di player yang sama, tiap lagu
+ * masuk ke riwayat browser dan tombol Back harus ditekan sebanyak itu.
+ */
 export const createPlayer = async (host, link, onPlaying) => {
   const spotify = await loadApi();
+  if (!spotify) return undefined;
   // Spotify mengganti elemen ini dengan iframe, jadi jangan pakai elemen milik React.
   const slot = document.createElement('div');
   host.replaceChildren(slot);
   return new Promise((resolve) => {
+    setTimeout(resolve, PATIENCE);
     spotify.createController(slot, { url: link, width: '100%', height: 80, theme: 'dark' }, (player) => {
       let playing = false;
+      host.querySelector('iframe')?.setAttribute('loading', 'eager'); // tur memuatnya jauh sebelum terlihat
       player.addListener('playback_update', ({ data }) => {
-        // Saat lagunya habis isPaused tetap false, jadi posisinya ikut dicek.
-        const now = !data.isPaused && data.position < data.duration;
+        const now = !data.isPaused && data.position < data.duration; // saat lagunya habis isPaused tetap false
         if (now === playing) return;
         playing = now;
         onPlaying(playing);
       });
-      player.play();
-      resolve(player);
+      player.addListener('ready', () => resolve(player));
     });
   });
 };

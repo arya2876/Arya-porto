@@ -4,9 +4,10 @@ import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext';
 import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import Layout from './components/layout/Layout';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 import VideoLoader from './components/ui/VideoLoader';
 import { startSound } from './lib/sound';
-import { useTour } from './lib/voice';
+import { closeTour, useTour } from './lib/voice';
 import SmoothScrollProvider from './components/providers/SmoothScrollProvider';
 
 // Import sections directly (no lazy loading to prevent double loading).
@@ -53,25 +54,30 @@ function AppContent() {
         )}
       </AnimatePresence>
 
-      <Layout>
-        {NAV_ITEMS.map(({ id }) => {
-          const Section = SECTION_COMPONENTS[id];
-          // Hero memasang <section id="home"> sendiri; section lain dibungkus
-          // di sini supaya anchor id-nya selalu sama dengan NAV_ITEMS.
-          if (id === 'home') return <Section key={id} />;
-          return (
-            <section key={id} id={id} className="relative">
-              <Section />
-            </section>
-          );
-        })}
-      </Layout>
+      {/* Di balik layar pembuka, halamannya belum boleh menerima fokus. */}
+      <div {...(isLoading ? { inert: '' } : {})}>
+        <Layout>
+          {NAV_ITEMS.map(({ id }) => {
+            const Section = SECTION_COMPONENTS[id];
+            // Hero memasang <section id="home"> sendiri; section lain dibungkus
+            // di sini supaya anchor id-nya selalu sama dengan NAV_ITEMS.
+            if (id === 'home') return <Section key={id} />;
+            return (
+              <section key={id} id={id} className="relative">
+                <Section />
+              </section>
+            );
+          })}
+        </Layout>
+      </div>
 
       <AnimatePresence>
         {touring && (
-          <Suspense key="radio" fallback={null}>
-            <TeamRadio />
-          </Suspense>
+          <ErrorBoundary key={touring} onError={closeTour}>
+            <Suspense fallback={null}>
+              <TeamRadio />
+            </Suspense>
+          </ErrorBoundary>
         )}
       </AnimatePresence>
     </SmoothScrollProvider>

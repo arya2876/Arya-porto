@@ -3,8 +3,9 @@
  * halaman bergulir ke section itu selama kalimatnya diputar.
  *
  * Situs memutar rekamannya (public/audio/radio-en.mp3, radio-id.mp3, dan
- * waktunya di radio.json), bukan membaca berkas ini, jadi rekam ulang setelah
- * mengubah kalimat. {tulisan|ucapan} sama seperti di stories.js.
+ * waktunya di radio.json), bukan membaca berkas ini. Setelah mengubah kalimat,
+ * rekam ulang dengan `node scripts/radio.mjs`. {tulisan|ucapan} sama seperti di
+ * stories.js.
  */
 export const radio = [
   {

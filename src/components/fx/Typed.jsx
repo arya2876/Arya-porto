@@ -5,8 +5,8 @@ import { useInViewOnce } from '../../hooks/useInViewOnce';
 
 /**
  * Teks yang diketik huruf demi huruf dengan bunyi tombol, saat masuk layar atau
- * saat `play` menjadi true (sebelum itu kursornya berkedip). Huruf yang belum
- * muncul tetap memakan tempat, jadi baris dan tingginya tidak berubah.
+ * saat `play` menjadi true. Huruf yang belum muncul tetap memakan tempat, jadi
+ * baris dan tingginya tidak berubah.
  */
 const Typed = ({ as: Tag = 'p', text, play, speed = 34, onDone, className = '' }) => {
   const ref = useRef(null);
@@ -14,7 +14,6 @@ const Typed = ({ as: Tag = 'p', text, play, speed = 34, onDone, className = '' }
   const ready = play ?? seen;
   const [count, setCount] = useState(() => (prefersReducedMotion() ? text.length : 0));
   const done = count >= text.length;
-  const caret = !done && ((ready && 'is-typing') || (play === false && 'is-waiting'));
 
   useEffect(() => {
     if (!ready || done) return undefined;
@@ -30,7 +29,7 @@ const Typed = ({ as: Tag = 'p', text, play, speed = 34, onDone, className = '' }
   }, [ready, done, onDone]);
 
   return (
-    <Tag ref={ref} className={`typed ${caret || ''} ${className}`}>
+    <Tag ref={ref} className={`typed ${ready && !done ? 'is-typing' : ''} ${className}`}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         <span className="typed-done">{text.slice(0, count)}</span>

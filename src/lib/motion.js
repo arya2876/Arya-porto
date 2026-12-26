@@ -53,14 +53,21 @@ export const drawStrokes = (svg, { duration = 1.6, ease = 'none', ...vars } = {}
   return timeline;
 };
 
+/** `down` = layar pembuka sedang menutup seluruh halaman (diatur VideoLoader). */
+export const curtain = { down: false };
+const WARM_UP = 20; // frame untuk menyiapkan shader dan tekstur di balik layar pembuka
+
 /** Panggil `frame(time, delta)` tiap frame hanya selama `el` terlihat & tab aktif. */
 export const whileVisible = (el, frame) => {
   let raf = 0;
   let last = 0;
+  let drawn = 0;
   let visible = false;
 
   const tick = (now) => {
     raf = requestAnimationFrame(tick);
+    if (curtain.down && drawn >= WARM_UP) return;
+    drawn += 1;
     const delta = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
     last = now;
     frame(now / 1000, delta);

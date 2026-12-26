@@ -5,18 +5,21 @@
  *   node scripts/narrate.mjs renle kartini        proyek tertentu
  *   node scripts/narrate.mjs renle-id --take 2    satu bahasa, percobaan lain
  *
+ * Tur Team Radio direkam dengan scripts/radio.mjs.
+ *
  * Butuh ELEVENLABS_API_KEY di .env.local; situsnya sendiri tidak pernah memakai
  * key itu. Biaya 1 kredit per karakter. Volumenya diratakan dengan ffmpeg bila
  * terpasang (atau lokasinya ada di env FFMPEG). Hasilnya di public/audio/stories:
  * <file>-<bahasa>.mp3 dan <file>.json (tiap kata dan detik mulainya).
  */
 import { spawnSync } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { open, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { stories } from '../src/data/stories.js';
 
 const VOICES = { en: 'BWGwF36RwZsLxWHtzZ3e', id: '1k39YpzqXZn52BgyLyGO' }; // Kieron, Bian
 const STYLE = '[calm, focused, matter-of-fact] ';
+export const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 const FOLDER = new URL('../public/audio/stories/', import.meta.url);
 
 const readKey = async () => {
@@ -29,7 +32,7 @@ const readKey = async () => {
 /** +3,5 dB dengan puncak yang dibatasi (sekitar -18 LUFS), lalu 64 kbps. */
 const level = (audio) => {
   const filter = 'alimiter=level_in=1.5:limit=0.89:level=false';
-  const { status, stdout } = spawnSync(process.env.FFMPEG ?? 'ffmpeg', ['-v', 'error', '-i', '-', '-af', filter, '-b:a', '64k', '-f', 'mp3', '-'], {
+  const { status, stdout } = spawnSync(FFMPEG, ['-v', 'error', '-i', '-', '-af', filter, '-b:a', '64k', '-f', 'mp3', '-'], {
     input: audio,
     maxBuffer: 5e6,
   });
@@ -87,10 +90,12 @@ const main = async (args) => {
       const languages = Object.keys(VOICES).filter((language) => wanted(file, language));
       if (!languages.length) return;
       for (const language of languages) {
+        const mp3 = new URL(`${file}-${language}.mp3`, FOLDER);
+        await (await open(mp3, 'a')).close(); // EBUSY sebelum kreditnya terpakai: masih terbuka di pemutar musik
         const { audio: raw, ...timing } = await record(scripts[language], language, { take });
         const audio = level(raw);
         times[language] = timing;
-        await writeFile(new URL(`${file}-${language}.mp3`, FOLDER), audio);
+        await writeFile(mp3, audio);
         console.log(`${file}-${language}.mp3  ${timing.seconds} detik  ${Math.round(audio.length / 1024)} kB`);
       }
       await writeFile(timesFile, `${JSON.stringify(times)}\n`);

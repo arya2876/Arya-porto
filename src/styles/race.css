@@ -77,6 +77,13 @@ body {
     overflow: hidden;
   }
 }
+/* Halaman tidak ikut bergulir di balik layar pembuka; tempat scrollbar-nya tetap ada. */
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.gate) {
+  overflow: hidden;
+}
 /* Lenis yang mengatur kelembutan scroll; bawaan browser harus dimatikan. */
 html.lenis {
   scroll-behavior: auto;
@@ -170,7 +177,7 @@ html.lenis {
   visibility: hidden;
 }
 /* Kursor ketik: absolute, jadi tidak ikut memengaruhi pemenggalan baris. */
-.typed:is(.is-typing, .is-waiting) .typed-done::after {
+.typed.is-typing .typed-done::after {
   content: '';
   position: absolute;
   width: 0.07em;
@@ -178,20 +185,6 @@ html.lenis {
   height: 1em;
   margin: calc((1lh - 1em) / 2) 0 0 0.05em;
   background-color: var(--accent);
-}
-.typed.is-waiting .typed-done::after {
-  animation: caret 0.8s steps(2, jump-none) infinite;
-}
-@keyframes caret {
-  to {
-    opacity: 0;
-  }
-}
-.loader-greeting {
-  position: absolute;
-  z-index: 20;
-  padding-inline: var(--gutter);
-  text-align: center;
 }
 
 /* --- RollText: huruf bergulir ke atas saat hover (fx/RollText.jsx) -------- */

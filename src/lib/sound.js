@@ -10,15 +10,14 @@ import sprite from '../data/sounds.json';
  * kliknya, beri atribut data-sound="nama" (kosong = senyap).
  */
 const FILE = '/audio/ui.mp3';
-const STORE = 'sound';
 
-let on = localStorage.getItem(STORE) === 'on';
+let on = false; // dipilih pengunjung di layar pembuka, tiap kali datang
 let context;
 let audio;
 let loading;
 let delay = 0;
 let quietUntil = 0;
-const holds = new Map(); // yang sedang berbunyi -> cara menghentikannya
+const holds = new Map(); // sumber suara -> cara menghentikannya, lihat holdSound()
 const last = {};
 const listeners = new Set();
 
@@ -41,14 +40,18 @@ export const loadSound = () => {
 };
 
 /** Harus dipanggil dari dalam klik/tombol; selesai saat bunyi siap dimainkan. */
-const wake = () => {
-  if (!on) return undefined;
-  context ??= new AudioContext();
-  return Promise.all([context.state === 'running' || context.resume(), loadSound()]);
+const wake = async () => {
+  if (!on) return;
+  try {
+    context ??= new AudioContext();
+    await Promise.all([context.state === 'running' || context.resume(), loadSound()]);
+  } catch {
+    // Perangkat suaranya menolak, mis. saat menelepon: situsnya jalan terus tanpa bunyi.
+  }
 };
 
 export const playSound = (name, { pitch = 0, gain = 0 } = {}) => {
-  if (!on || !audio || context?.state !== 'running' || holds.size) return;
+  if (!on || !audio || context?.state !== 'running' || isHeld('voice') || isHeld('spotify')) return;
   const { level, gap, clips } = sprite.sounds[name];
   const now = context.currentTime;
   if (now < quietUntil || now - last[name]?.at < gap) return;
@@ -71,8 +74,9 @@ export const hushSound = (seconds) => {
 };
 
 /**
- * Senyap selama `active`, yaitu ketika lagu atau rekaman suara sedang diputar.
- * Keduanya tidak pernah bersamaan: yang baru menghentikan yang lama lewat `stop`.
+ * Catat sumber suara: 'voice' (rekaman), 'spotify' (lagu), atau 'request' (lagu yang
+ * diminta tapi belum terdengar). Selalu hanya satu: yang baru menghentikan yang lama
+ * lewat `stop`. Selama rekaman atau lagu terdengar, bunyi antarmuka diam.
  */
 export const holdSound = (key, active, stop) => {
   if (!active) {
@@ -82,20 +86,14 @@ export const holdSound = (key, active, stop) => {
   holds.forEach((stopOther, other) => other !== key && stopOther());
   holds.set(key, stop);
 };
+export const isHeld = (key) => holds.has(key);
 
 export const setSound = (value) => {
   on = value;
-  localStorage.setItem(STORE, value ? 'on' : 'off');
   listeners.forEach((notify) => notify());
   if (value) return wake();
-  holds.forEach((stop) => stop()); // lagu dan rekaman suara ikut berhenti
+  holds.forEach((stop) => stop()); // lagu dan rekaman suara ikut berhenti, juga yang masih dimuat
   return context?.suspend();
-};
-
-/** true/false, atau null selama pengunjung belum pernah memilih. */
-export const soundChoice = () => {
-  const saved = localStorage.getItem(STORE);
-  return saved && saved === 'on';
 };
 
 const subscribe = (notify) => {
@@ -145,6 +143,5 @@ export const startSound = () => {
   };
   const options = { capture: true, passive: true };
   Object.entries(handlers).forEach(([type, run]) => document.addEventListener(type, run, options));
-  if (on) loadSound();
   return () => Object.entries(handlers).forEach(([type, run]) => document.removeEventListener(type, run, options));
 };

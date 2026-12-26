@@ -7,6 +7,7 @@ import { useTone } from '../../lib/tone';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
 import CatPawButton from '../ui/CatPawButton';
+import ErrorBoundary from '../ui/ErrorBoundary';
 import Magnetic from '../fx/Magnetic';
 import RollText from '../fx/RollText';
 import Typed from '../fx/Typed';
@@ -141,7 +142,9 @@ const Contact = () => {
           })}
         </ul>
         <div ref={lanyardRef} className="contact-lanyard">
-          <Suspense fallback={null}>{nearLanyard && <Lanyard fov={15} />}</Suspense>
+          <ErrorBoundary>
+            <Suspense fallback={null}>{nearLanyard && <Lanyard fov={15} />}</Suspense>
+          </ErrorBoundary>
         </div>
       </div>
 

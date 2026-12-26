@@ -1,10 +1,11 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { FaPlay, FaRandom } from 'react-icons/fa';
 import { fullPlaylist, songs } from '../../data/playlist';
 import { gsap, ScrollTrigger, useMotion } from '../../lib/motion';
-import { holdSound, playSound } from '../../lib/sound';
+import { holdSound, isHeld, playSound } from '../../lib/sound';
 import { createPlayer, fetchArtwork, largeCover, vividColor } from '../../lib/spotify';
 import { useNavOnDark } from '../../lib/tone';
+import { jukebox } from '../../lib/voice';
 import { getLenis } from '../../utils/smoothScroll';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
 import ActionButton from '../fx/ActionButton';
@@ -96,7 +97,7 @@ const Playlist = () => {
   const player = useRef(null);
   const near = useInViewOnce(ref, '1500px 0px');
   const [active, setActive] = useState(0);
-  const [ahead, setAhead] = useState(0); // hasil Spin: sampulnya dimuat selagi roda berputar
+  const [ahead, setAhead] = useState(null); // lagu tujuan roda: sampulnya dimuat sebelum sampai
   const [colors, setColors] = useState([]);
   const [loaded, setLoaded] = useState(null); // lagu yang ada di player
   const [failed, setFailed] = useState(false);
@@ -164,7 +165,7 @@ const Playlist = () => {
     cancels.forEach((type) => window.addEventListener(type, stopSpin, { passive: true }));
 
     controls.current = {
-      go: (index) => getLenis()?.scrollTo(yOf(index), { duration: 0.8 }),
+      go: (index, duration = 0.8) => getLenis()?.scrollTo(yOf(index), { duration }),
       spin: (onStop) => {
         if (spinning) return;
         const pick = mod(mod(wheel.goal) + 1 + Math.floor(Math.random() * (COUNT - 1)));
@@ -198,34 +199,70 @@ const Playlist = () => {
 
   useEffect(
     () => () => {
-      player.current?.then((it) => it.destroy());
+      player.current?.then((it) => it?.destroy());
+      holdSound('request', false);
       holdSound('spotify', false);
     },
     []
   );
 
-  const play = async (index) => {
-    const { track } = songs[index];
+  const follow = (playing) => {
+    if (playing) holdSound('request', false);
+    holdSound('spotify', playing, () => player.current?.then((it) => it?.pause()));
+  };
+
+  /** Pasang player berisi lagunya, menggantikan yang lama; undefined kalau Spotify tidak bisa dihubungi. */
+  const load = async (index) => {
+    player.current?.then((it) => it?.destroy());
+    holdSound('spotify', false);
     setLoaded(index);
     setFailed(false);
-    const running = player.current;
-    // Bunyi antarmuka diam selama lagu diputar.
-    const pause = () => player.current?.then((it) => it.pause());
-    player.current ??= createPlayer(playerRef.current, track, (playing) => holdSound('spotify', playing, pause));
-    try {
-      const it = await player.current;
-      if (!running) return;
-      it.loadEntity(track);
-      it.play();
-    } catch {
+    const mine = createPlayer(playerRef.current, songs[index].track, follow);
+    player.current = mine;
+    const it = await mine;
+    if (!it && player.current === mine) {
       player.current = null;
+      holdSound('request', false);
       setLoaded(null);
       setFailed(true);
     }
+    return it;
+  };
+  const cue = (index) => (loaded === index ? player.current : load(index));
+
+  /** Berhenti, termasuk lagu yang sudah diminta tapi belum terdengar. */
+  const stop = () => {
+    const heard = isHeld('spotify');
+    holdSound('request', false);
+    player.current?.then((it) => (heard ? it?.pause() : it?.destroy()));
+    if (heard) return;
+    // pause() tidak membatalkan lagu yang masih dimuat, jadi player-nya dilepas supaya tidak menyusul.
+    player.current = null;
+    setLoaded(null);
+  };
+
+  const play = async (index) => {
+    if (loaded === index && isHeld('spotify')) return; // sudah terdengar
+    holdSound('request', true, stop);
+    (await cue(index))?.play();
   };
 
   // Reduced motion tidak punya roda yang mengikuti scroll: judul langsung dipilih.
   const select = (index) => (controls.current.go ? controls.current.go(index) : setActive(index));
+
+  // Tur Team Radio memutar potongan salah satu lagu lewat player yang sama.
+  useImperativeHandle(jukebox, () => ({
+    cue: (index) => {
+      setAhead(index);
+      return cue(index);
+    },
+    show: (index, seconds) => {
+      if (controls.current.go) return controls.current.go(index, seconds);
+      setActive(index);
+      return trackRef.current.scrollIntoView();
+    },
+    stop,
+  }));
 
   const spin = () => controls.current.spin?.((index) => player.current && play(index));
   const open = loaded !== null;
@@ -277,7 +314,7 @@ const Playlist = () => {
                 song={song}
                 i={i}
                 side={Math.sign(i - active)}
-                near={near && (Math.abs(i - active) < 5 || i === ahead)}
+                near={(near && Math.abs(i - active) < 5) || i === ahead}
                 onColor={keepColor}
               />
             ))}
