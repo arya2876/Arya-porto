@@ -1,3 +1,4 @@
+import { limiter } from './_lib/limit.js';
 import { getSupabase, handleCors, requireAuth, jsonResponse, jsonError } from './_lib/supabase.js';
 
 /**
@@ -13,21 +14,7 @@ import { getSupabase, handleCors, requireAuth, jsonResponse, jsonError } from '.
  * 5. GET hanya untuk admin ber-JWT (baca pesan masuk dari panel admin).
  */
 
-const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 3;
-const hits = new Map();
-
-function isRateLimited(ip) {
-    const now = Date.now();
-    const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-    if (recent.length >= MAX_PER_WINDOW) {
-        hits.set(ip, recent);
-        return true;
-    }
-    recent.push(now);
-    hits.set(ip, recent);
-    return false;
-}
+const isRateLimited = limiter(3, 60);
 
 function sanitize(value, maxLen) {
     if (typeof value !== 'string') return '';
@@ -53,11 +40,7 @@ export default async function handler(req, res) {
                     return jsonResponse(res, { success: true });
                 }
 
-                const ip =
-                    (req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
-                    req.socket?.remoteAddress ||
-                    'unknown';
-                if (isRateLimited(ip)) {
+                if (isRateLimited(req)) {
                     return jsonError(res, 'Too many messages — please wait a minute and try again.', 429);
                 }
 

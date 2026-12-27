@@ -2,11 +2,11 @@ import { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext';
-import { PortfolioDataProvider } from './context/PortfolioDataContext';
+import { PortfolioDataProvider, usePortfolioContext } from './context/PortfolioDataContext';
 import Layout from './components/layout/Layout';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import VideoLoader from './components/ui/VideoLoader';
-import { startSound } from './lib/sound';
+import { replaceSounds, startSound } from './lib/sound';
 import { closeTour, useTour } from './lib/voice';
 import SmoothScrollProvider from './components/providers/SmoothScrollProvider';
 
@@ -42,8 +42,10 @@ const TeamRadio = lazy(() => import('./components/voice/TeamRadio'));
 
 function AppContent() {
   const { isLoading, finishLoading } = useLoading();
+  const { loaded, sounds } = usePortfolioContext();
   const touring = useTour();
   useEffect(startSound, []);
+  useEffect(() => replaceSounds(sounds), [sounds]);
 
   return (
     <SmoothScrollProvider>
@@ -54,22 +56,31 @@ function AppContent() {
         )}
       </AnimatePresence>
 
-      {/* Di balik layar pembuka, halamannya belum boleh menerima fokus. */}
-      <div {...(isLoading ? { inert: '' } : {})}>
-        <Layout>
-          {NAV_ITEMS.map(({ id }) => {
-            const Section = SECTION_COMPONENTS[id];
-            // Hero memasang <section id="home"> sendiri; section lain dibungkus
-            // di sini supaya anchor id-nya selalu sama dengan NAV_ITEMS.
-            if (id === 'home') return <Section key={id} />;
-            return (
-              <section key={id} id={id} className="relative">
-                <Section />
-              </section>
-            );
-          })}
-        </Layout>
-      </div>
+      {/* Dipasang setelah datanya tiba, jadi animasinya tidak perlu dihitung ulang. Di
+          balik layar pembuka, halamannya belum boleh menerima fokus. */}
+      {loaded && (
+        <div {...(isLoading ? { inert: '' } : {})}>
+          <Layout>
+            {NAV_ITEMS.map(({ id }) => {
+              const Section = SECTION_COMPONENTS[id];
+              // Isi yang salah dari dashboard hanya menghilangkan section-nya sendiri.
+              const content = (
+                <ErrorBoundary key={id}>
+                  <Section />
+                </ErrorBoundary>
+              );
+              // Hero memasang <section id="home"> sendiri; section lain dibungkus
+              // di sini supaya anchor id-nya selalu sama dengan NAV_ITEMS.
+              if (id === 'home') return content;
+              return (
+                <section key={id} id={id} className="relative">
+                  {content}
+                </section>
+              );
+            })}
+          </Layout>
+        </div>
+      )}
 
       <AnimatePresence>
         {touring && (

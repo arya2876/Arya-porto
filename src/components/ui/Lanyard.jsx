@@ -8,10 +8,10 @@ import * as THREE from 'three';
 import { FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
 import { FaTiktok } from 'react-icons/fa6';
 
-// Import local assets and data
 import cardGLB from '../../assets/lanyard/card (1).glb';
 import lanyardTexture from '../../assets/lanyard/lanyard.png';
-import { personalInfo, socialLinks } from '../../data/personalInfo';
+import { usePortfolioContext } from '../../context/PortfolioDataContext';
+import { useSocialLinks } from '../../hooks/useSocialLinks';
 
 extend({ MeshLineGeometry, MeshLineMaterial });
 
@@ -26,6 +26,7 @@ export default function Lanyard({
   transparent = true 
 }) {
   const stageRef = useRef(null);
+  const { card } = usePortfolioContext();
   const [visible, setVisible] = useState(false);
 
   // Fisika dan gambar 3D hanya berjalan selama kartu dekat dengan layar.
@@ -47,7 +48,7 @@ export default function Lanyard({
         >
           <ambientLight intensity={Math.PI} />
           <Physics gravity={gravity} timeStep={1 / 60}>
-            <Band />
+            <Band {...card} />
           </Physics>
           <Environment blur={0.75}>
             <Lightformer
@@ -94,6 +95,8 @@ export default function Lanyard({
  * Lanyard Card Component with Profile and Social Media - 3D Glass Effect
  */
 function LanyardCard() {
+  const { personalInfo } = usePortfolioContext();
+  const socialLinks = useSocialLinks();
   return (
     <div className="parent-card w-[290px] h-[450px]">
       <div className="card-3d relative h-full rounded-[50px] bg-gradient-to-br from-primary-500 via-secondary-500 to-primary-600 transition-all duration-500 ease-in-out shadow-[rgba(102,126,234,0)_40px_50px_25px_-40px,rgba(102,126,234,0.2)_0px_25px_25px_-5px]">
@@ -200,7 +203,44 @@ function LanyardCard() {
   );
 }
 
-function Band({ maxSpeed = 50, minSpeed = 0 }) {
+const loadImage = async (src) => {
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.src = src;
+  await image.decode();
+  return image;
+};
+
+/** Gambar kartu dari dashboard admin: separuh kiri teksturnya sisi depan, separuh kanan sisi belakang. */
+const useCardMap = (map, front, back) => {
+  const [own, setOwn] = useState(null);
+  useEffect(() => {
+    if (!front && !back) return undefined;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 1024;
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.flipY = false;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    let current = true;
+    Promise.all([map.image, ...[front, back].map((src) => src && loadImage(src))])
+      .then(([base, ...sides]) => {
+        if (!current) return;
+        const context = canvas.getContext('2d');
+        context.drawImage(base, 0, 0, 1024, 1024);
+        sides.forEach((image, i) => image && context.drawImage(image, i * 512, 0, 512, 775));
+        setOwn(texture);
+      })
+      .catch(() => {}); // gambarnya gagal dimuat: yang bawaan tetap tampil
+    return () => {
+      current = false;
+      texture.dispose();
+    };
+  }, [map, front, back]);
+  return own ?? map;
+};
+
+function Band({ front, back, maxSpeed = 50, minSpeed = 0 }) {
   const band = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -223,6 +263,7 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
   
   const { nodes, materials } = useGLTF(cardGLB);
   const texture = useTexture(lanyardTexture);
+  const cardMap = useCardMap(materials.base.map, front, back);
   
   const [curve] = useState(
     () => new THREE.CatmullRomCurve3([
@@ -347,7 +388,7 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
           >
             <mesh geometry={nodes.card.geometry}>
               <meshPhysicalMaterial
-                map={materials.base.map}
+                map={cardMap}
                 map-anisotropy={16}
                 clearcoat={1}
                 clearcoatRoughness={0.15}

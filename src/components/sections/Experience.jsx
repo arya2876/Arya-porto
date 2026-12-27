@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { portrait } from '../../data/story';
 import { SWOOSH } from '../../lib/strokes';
 import { gsap, useMotion, prefersReducedMotion } from '../../lib/motion';
 import { playSound } from '../../lib/sound';
@@ -14,17 +13,18 @@ import './Experience.css';
 
 const TYPE_LABELS = { education: 'Education', work: 'Work', project: 'Project', certification: 'Certification' };
 
+// `title` dan `text` = nama teksnya di data/story.js
 const COLUMNS = [
   {
     side: 'left',
-    title: 'Work\n*Experience*',
-    text: 'Programs, projects and teamwork, helmet on.',
+    title: 'workTitle',
+    text: 'workText',
     match: (item) => item.type !== 'education',
   },
   {
     side: 'right',
-    title: 'Formal\n*Education*',
-    text: 'Information Systems at UDINUS, helmet off.',
+    title: 'studyTitle',
+    text: 'studyText',
     match: (item) => item.type === 'education',
   },
 ];
@@ -32,6 +32,7 @@ const COLUMNS = [
 /** Satu potret, separuh helm separuh wajah, yang terbelah ke dua sisi layar. */
 const Split = ({ onPick }) => {
   const ref = useRef(null);
+  const { portrait, texts } = usePortfolioContext();
   const [apart, setApart] = useState(prefersReducedMotion);
 
   useMotion(ref, ({ desktop }) => {
@@ -83,10 +84,10 @@ const Split = ({ onPick }) => {
             <div key={side} className={`split-column split-column--${side}`}>
               <div className="split-title">
                 <Strokes auto play={apart} delay={0.9} duration={0.7} shape={SWOOSH} className="split-swoosh" />
-                <Wipe as="h2" className="impact" text={title} play={apart} align={side} from={side === 'left' ? 'right' : 'left'} />
+                <Wipe as="h2" className="impact" text={texts[title]} play={apart} align={side} from={side === 'left' ? 'right' : 'left'} />
               </div>
-              <Wipe className="split-text" text={text} play={apart} align={side} from={side === 'left' ? 'right' : 'left'} delay={0.25} />
-              <ActionButton label={`Show ${title.replace(/[*\n]/g, ' ')}`} onClick={() => onPick(match)} />
+              <Wipe className="split-text" text={texts[text]} play={apart} align={side} from={side === 'left' ? 'right' : 'left'} delay={0.25} />
+              <ActionButton label={`Show ${texts[title].replace(/[*\n]/g, ' ')}`} onClick={() => onPick(match)} />
             </div>
           ))}
         </div>

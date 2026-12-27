@@ -73,7 +73,7 @@ const CertificateDetail = ({ certificate }) => (
 const Achievements = () => {
   const ref = useRef(null);
   const peekRef = useRef(null);
-  const { certificates } = usePortfolioContext();
+  const { certificates, texts } = usePortfolioContext();
   const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState(null);
   const [hovered, setHovered] = useState(null);
@@ -109,9 +109,9 @@ const Achievements = () => {
   return (
     <div ref={ref} className="achievements">
       <div className="shell achievements-head">
-        <Wipe as="h2" className="impact" text={'Certificates\n*& achievements*'} />
+        <Wipe as="h2" className="impact" text={texts.certificatesTitle} />
         <div>
-          <Wipe className="lead" text="Courses and programs in cloud, AI, data and information systems. Open one to verify it." />
+          <Wipe className="lead" text={texts.certificatesIntro} />
           {categories.length > 1 && (
             <div className="chips mt-6" role="group" aria-label="Filter certificates">
               {['all', ...categories].map((category) => (

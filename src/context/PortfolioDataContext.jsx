@@ -8,8 +8,14 @@ import { services } from '../data/services';
 import { testimonials } from '../data/testimonials';
 import { workingProcess } from '../data/workingProcess';
 import { achievementsFallback } from '../data/achievements';
+import { site as defaultSite } from '../data/site';
 
-const API_BASE = '/api';
+const PATIENCE = 6000; // ms menunggu API, lalu situs tampil dengan data bawaannya
+const get = async (path) => {
+    const res = await fetch(`/api/${path}`, { signal: AbortSignal.timeout(PATIENCE) });
+    if (!res.ok) throw new Error(`/api/${path}: ${res.status}`);
+    return res.json();
+};
 
 const defaultData = {
     personalInfo,
@@ -25,6 +31,7 @@ const defaultData = {
     testimonials,
     workingProcess,
     certificates: achievementsFallback,
+    ...defaultSite,
     loaded: false,
 };
 
@@ -64,6 +71,12 @@ const toProject = (row) => ({
 });
 
 const toCertificate = (row) => ({ ...row, credential_url: cleanUrl(row.credential_url) });
+
+/** Rekaman yang belum dibuat tersimpan sebagai alamat kosong: buang, supaya tombolnya tidak muncul. */
+const toMedia = ({ voice = {}, ...media }) => {
+    const recorded = Object.entries(voice).filter(([, src]) => src);
+    return { ...media, voice: recorded.length ? Object.fromEntries(recorded) : undefined };
+};
 
 /** Kategori di DB memakai `slug` dan sudah memuat 'all'; id angkanya diabaikan. */
 const toCategories = (rows) => [
@@ -131,23 +144,25 @@ export function PortfolioDataProvider({ children }) {
         async function fetchAll() {
             try {
                 const results = await Promise.allSettled([
-                    fetch(`${API_BASE}/personal-info?type=all`).then(r => r.json()),
-                    fetch(`${API_BASE}/experience`).then(r => r.json()),
-                    fetch(`${API_BASE}/projects`).then(r => r.json()),
-                    fetch(`${API_BASE}/services`).then(r => r.json()),
-                    fetch(`${API_BASE}/testimonials`).then(r => r.json()),
-                    fetch(`${API_BASE}/working-process`).then(r => r.json()),
-                    fetch(`${API_BASE}/certificates`).then(r => r.json()),
-                    fetch(`${API_BASE}/projects?type=categories`).then(r => r.json()),
+                    get('personal-info?type=all'),
+                    get('experience'),
+                    get('projects'),
+                    get('services'),
+                    get('certificates'),
+                    get('projects?type=categories'),
+                    get('site'),
                 ]);
 
-                const [allPersonal, exp, proj, svc, testi, wp, cert, cats] = results.map(
+                const [allPersonal, exp, proj, svc, cert, cats, saved] = results.map(
                     r => r.status === 'fulfilled' ? r.value : null
                 );
 
                 const transformed = allPersonal ? transformAllData(allPersonal, defaultData) : {};
 
                 setData({
+                    ...defaultData,
+                    ...saved, // isi dari dashboard admin, lihat data/site.js
+                    ...(saved && { projectMedia: Object.fromEntries(Object.entries(saved.projectMedia).map(([id, media]) => [id, toMedia(media)])) }),
                     personalInfo: transformed.personalInfo || defaultData.personalInfo,
                     statistics: transformed.statistics?.length ? transformed.statistics : defaultData.statistics,
                     socialLinks: Object.keys(transformed.socialLinks || {}).length ? transformed.socialLinks : defaultData.socialLinks,
@@ -158,8 +173,6 @@ export function PortfolioDataProvider({ children }) {
                     projects: proj?.length ? proj.map(toProject) : defaultData.projects,
                     portfolioCategories: cats?.length ? toCategories(cats) : defaultData.portfolioCategories,
                     services: svc?.length ? svc.map(toService) : defaultData.services,
-                    testimonials: testi?.length ? testi : defaultData.testimonials,
-                    workingProcess: wp?.length ? wp : defaultData.workingProcess,
                     certificates: cert?.length ? cert.map(toCertificate) : defaultData.certificates,
                     loaded: true,
                 });

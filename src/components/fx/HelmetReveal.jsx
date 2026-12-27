@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { createGL, NOISE } from '../../lib/gl';
 import { gsap, prefersReducedMotion, whileVisible } from '../../lib/motion';
 import { useLoading } from '../../context/LoadingContext';
-import { portrait } from '../../data/story';
+import { usePortfolioContext } from '../../context/PortfolioDataContext';
 
 /* Kolam kecil berisi jejak kursor: tiap langkah memudar sambil hanyut sedikit. */
 const TRAIL = `
@@ -112,6 +112,7 @@ const HelmetReveal = forwardRef(function HelmetReveal({ alt }, ref) {
   const [locked, setLocked] = useState(false);
   const [live, setLive] = useState(false);
   const { isLoaded } = useLoading();
+  const { portrait } = usePortfolioContext();
 
   useImperativeHandle(ref, () => ({
     setGray: (value) => {
@@ -237,8 +238,9 @@ const HelmetReveal = forwardRef(function HelmetReveal({ alt }, ref) {
 
   return (
     <div ref={hostRef} className={`helmet ${live ? 'is-live' : ''} ${locked ? 'is-locked' : ''}`}>
-      <img ref={faceRef} src={portrait.face} alt={alt} draggable={false} />
-      <img ref={helmetRef} src={portrait.helmet} alt="" className="helmet-on" draggable={false} />
+      {/* crossOrigin: tanpa itu WebGL menolak gambar dari server lain (unggahan dashboard) */}
+      <img ref={faceRef} src={portrait.face} crossOrigin="anonymous" alt={alt} draggable={false} />
+      <img ref={helmetRef} src={portrait.helmet} crossOrigin="anonymous" alt="" className="helmet-on" draggable={false} />
       <button
         type="button"
         className="helmet-toggle"

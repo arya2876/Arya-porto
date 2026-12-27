@@ -12,12 +12,13 @@ export default async function handler(req, res) {
             case 'GET': {
                 if (type === 'all') {
                     const [info, stats, social, skills, techStack] = await Promise.all([
-                        supabase.from('personal_info').select('*').limit(1).single(),
+                        supabase.from('personal_info').select('*').limit(1).maybeSingle(),
                         supabase.from('statistics').select('*').order('sort_order'),
                         supabase.from('social_links').select('*').order('sort_order'),
                         supabase.from('skills').select('*').order('sort_order'),
                         supabase.from('tech_stack').select('*').order('sort_order'),
                     ]);
+                    if (info.error) return jsonError(res, info.error.message, 500);
                     return jsonResponse(res, {
                         personalInfo: info.data || {},
                         statistics: stats.data || [],
@@ -34,7 +35,8 @@ export default async function handler(req, res) {
                     const { data } = await supabase.from('social_links').select('*').order('sort_order');
                     return jsonResponse(res, data || []);
                 }
-                const { data } = await supabase.from('personal_info').select('*').limit(1).single();
+                const { data, error } = await supabase.from('personal_info').select('*').limit(1).maybeSingle();
+                if (error) return jsonError(res, error.message, 500);
                 return jsonResponse(res, data || {});
             }
 
@@ -59,7 +61,8 @@ export default async function handler(req, res) {
                 }
 
                 // Update personal info
-                const { data: existing } = await supabase.from('personal_info').select('id').limit(1).single();
+                const { data: existing, error: readError } = await supabase.from('personal_info').select('id').limit(1).maybeSingle();
+                if (readError) return jsonError(res, readError.message, 500);
                 if (existing) {
                     const { error } = await supabase.from('personal_info').update({
                         name: body.name, roles: body.roles, primary_role: body.primary_role,

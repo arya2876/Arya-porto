@@ -5,6 +5,9 @@ import { holdSound } from './sound';
  * Rekaman suara: cerita proyek dan tur Team Radio. Pemutarnya hanya satu, jadi
  * dua rekaman tidak pernah berbunyi bersamaan, dan berkasnya baru diunduh saat
  * tombolnya diklik.
+ *
+ * Satu rekaman = alamat tanpa akhiran: <alamat>.mp3 suaranya, <alamat>.json tiap
+ * kata dan detiknya. `voice` = { en, id }, alamat rekaman untuk tiap bahasa.
  */
 const STORE = 'voice-language';
 const audio = new Audio();
@@ -45,7 +48,7 @@ audio.addEventListener('error', () => {
 /** Putar `src` mulai detik `from`; tanpa `from`, lanjutkan dari posisi terakhir. Panggil dari dalam klik. */
 export const playVoice = (src, from) => {
   if (src !== state.src || state.failed) {
-    audio.src = from ? `${src}#t=${from}` : src;
+    audio.src = `${src}.mp3${from ? `#t=${from}` : ''}`;
     change({ src, failed: false });
   } else if (from !== undefined) {
     audio.currentTime = from;
@@ -60,14 +63,13 @@ export const setLanguage = (language) => {
 };
 
 /** Tur Team Radio berlangsung selama rekamannya terpasang di pemutar. */
-const RADIO = '/audio/radio-';
-export const radioFile = (language) => `${RADIO}${language}.mp3`;
+const isTour = (src) => /\/radio-(en|id)\b/.test(src);
 let tours = 0;
 /** Nomor turnya, supaya tiap tur memakai kartu baru; false kalau tidak ada tur. */
-export const useTour = () => useVoice().src.startsWith(RADIO) && tours;
-export const startTour = () => {
-  if (!state.src.startsWith(RADIO)) tours += 1;
-  playVoice(radioFile(state.language), 0);
+export const useTour = () => isTour(useVoice().src) && tours;
+export const startTour = (voice) => {
+  if (!isTour(state.src)) tours += 1;
+  playVoice(voice[state.language], 0);
 };
 export const closeTour = () => {
   audio.pause();
@@ -77,19 +79,24 @@ export const closeTour = () => {
 /** Player lagu untuk tur, diisi section Playlist: { cue(lagu) -> player, show(lagu, detik), stop() }. */
 export const jukebox = { current: null };
 
-/** Kata dan detik sebuah rekaman, { en, id }; null selama belum terunduh. */
-export const useTimes = (url) => {
-  const [times, setTimes] = useState(null);
+/** Kata dan detik rekaman tiap bahasa, { en, id }; yang belum terunduh tidak ada di dalamnya. */
+export const useTimes = (voice) => {
+  const [times, setTimes] = useState({});
   useEffect(() => {
     let current = true;
-    fetch(url)
-      .then((res) => res.json())
-      .then((data) => current && setTimes(data))
-      .catch(() => {}); // rekamannya tetap bisa diputar tanpa teks
+    Object.entries(voice).forEach(async ([language, src]) => {
+      try {
+        const res = await fetch(`${src}.json`);
+        const data = res.ok && (await res.json());
+        if (current && data) setTimes((known) => ({ ...known, [language]: data }));
+      } catch {
+        // rekamannya tetap bisa diputar tanpa teks
+      }
+    });
     return () => {
       current = false;
     };
-  }, [url]);
+  }, [voice]);
   return times;
 };
 

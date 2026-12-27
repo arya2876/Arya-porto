@@ -53,7 +53,7 @@ const ServiceDetail = ({ service, onContact }) => (
 /** What I Do: tumpukan kartu yang mengembang seperti kipas saat di-scroll. */
 const Services = () => {
   const ref = useRef(null);
-  const { services } = usePortfolioContext();
+  const { services, texts } = usePortfolioContext();
   const [selected, setSelected] = useState(null);
   useTone(ref, 'base');
 
@@ -101,7 +101,7 @@ const Services = () => {
       <div ref={ref} className="services-track">
         <div className="services-stage">
           <div className="shell services-head">
-            <Wipe as="h2" className="impact" align="center" text={'What\n*I do*'} />
+            <Wipe as="h2" className="impact" align="center" text={texts.servicesTitle} />
           </div>
           <div className="fan">
             {services.map((service, i) => {
@@ -130,7 +130,7 @@ const Services = () => {
       </div>
 
       <div className="shell services-cta">
-        <Wipe className="serif" align="center" text="Have a custom project in mind?" />
+        <Wipe className="serif" align="center" text={texts.servicesQuestion} />
         <ActionButton onClick={contact}>Get a free quote</ActionButton>
       </div>
 

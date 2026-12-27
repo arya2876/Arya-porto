@@ -3,6 +3,7 @@ import {
   SiJavascript, SiMicrosoftoffice, SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiOpenai, SiPhp,
   SiPostgresql, SiPython, SiReact, SiSupabase, SiTailwindcss, SiThreedotjs, SiTypescript, SiVuedotjs, SiXampp,
 } from 'react-icons/si';
+import { usePortfolioContext } from '../../context/PortfolioDataContext';
 import Marquee from '../fx/Marquee';
 
 /* Modern AI & Dev Tool Custom SVGs */
@@ -33,66 +34,70 @@ const AntigravityIcon = (props) => (
   </svg>
 );
 
-/**
- * [nama, ikon, warna merek saat hover, tautan]. Isi CV lebih dulu, disusul alat
- * lain yang sudah ada di situs. Tanpa warna = ikut warna teks (logo hitam/putih).
- */
-const ROWS = [
-  [
-    ['HTML5', SiHtml5, '#E34F26', 'https://developer.mozilla.org/en-US/docs/Glossary/HTML5'],
-    ['CSS3', SiCss3, '#1572B6', 'https://developer.mozilla.org/en-US/docs/Web/CSS'],
-    ['JavaScript', SiJavascript, '#F7DF1E', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript'],
-    ['Next.js', SiNextdotjs, null, 'https://nextjs.org'],
-    ['React', SiReact, '#61DAFB', 'https://react.dev'],
-    ['React Native', SiReact, '#61DAFB', 'https://reactnative.dev'],
-    ['Expo', SiExpo, null, 'https://expo.dev'],
-    ['Tailwind CSS', SiTailwindcss, '#06B6D4', 'https://tailwindcss.com'],
-    ['GSAP', SiGreensock, '#88CE02', 'https://gsap.com'],
-    ['Three.js', SiThreedotjs, null, 'https://threejs.org'],
-    ['TypeScript', SiTypescript, '#3178C6', 'https://www.typescriptlang.org'],
-    ['Vue.js', SiVuedotjs, '#4FC08D', 'https://vuejs.org'],
-    ['Figma', SiFigma, '#F24E1E', 'https://figma.com'],
-  ],
-  [
-    ['PHP', SiPhp, '#777BB4', 'https://www.php.net'],
-    ['MongoDB', SiMongodb, '#47A248', 'https://www.mongodb.com'],
-    ['MySQL', SiMysql, '#4479A1', 'https://www.mysql.com'],
-    ['XAMPP', SiXampp, '#FB7A24', 'https://www.apachefriends.org'],
-    ['Git', SiGit, '#F05032', 'https://git-scm.com'],
-    ['GitHub', SiGithub, null, 'https://github.com'],
-    ['Google Cloud', SiGooglecloud, '#4285F4', 'https://cloud.google.com'],
-    ['AWS', SiAmazonaws, '#FF9900', 'https://aws.amazon.com'],
-    ['Google Gemini', GeminiIcon, '#4E75FF', 'https://gemini.google.com'],
-    ['Claude AI', ClaudeIcon, '#D97757', 'https://claude.ai'],
-    ['Node.js', SiNodedotjs, '#5FA04E', 'https://nodejs.org'],
-    ['Supabase', SiSupabase, '#3ECF8E', 'https://supabase.com'],
-    ['PostgreSQL', SiPostgresql, '#4169E1', 'https://www.postgresql.org'],
-    ['Docker', SiDocker, '#2496ED', 'https://www.docker.com'],
-    ['Python', SiPython, '#3776AB', 'https://www.python.org'],
-    ['ChatGPT', SiOpenai, '#10A37F', 'https://openai.com'],
-    ['Cursor AI', CursorIcon, '#38BDF8', 'https://cursor.com'],
-    ['Antigravity', AntigravityIcon, '#C084FC', 'https://deepmind.google'],
-    ['Microsoft Office', SiMicrosoftoffice, '#D83B01', 'https://www.office.com'],
-  ],
-];
+const ICONS = {
+  HTML5: SiHtml5,
+  CSS3: SiCss3,
+  JavaScript: SiJavascript,
+  'Next.js': SiNextdotjs,
+  React: SiReact,
+  'React Native': SiReact,
+  Expo: SiExpo,
+  'Tailwind CSS': SiTailwindcss,
+  GSAP: SiGreensock,
+  'Three.js': SiThreedotjs,
+  TypeScript: SiTypescript,
+  'Vue.js': SiVuedotjs,
+  Figma: SiFigma,
+  PHP: SiPhp,
+  MongoDB: SiMongodb,
+  MySQL: SiMysql,
+  XAMPP: SiXampp,
+  Git: SiGit,
+  GitHub: SiGithub,
+  'Google Cloud': SiGooglecloud,
+  AWS: SiAmazonaws,
+  'Google Gemini': GeminiIcon,
+  'Claude AI': ClaudeIcon,
+  'Node.js': SiNodedotjs,
+  Supabase: SiSupabase,
+  PostgreSQL: SiPostgresql,
+  Docker: SiDocker,
+  Python: SiPython,
+  ChatGPT: SiOpenai,
+  'Cursor AI': CursorIcon,
+  Antigravity: AntigravityIcon,
+  'Microsoft Office': SiMicrosoftoffice,
+};
+
+const PathIcon = ({ path }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d={path} />
+  </svg>
+);
 
 /**
  * Baris logo teknologi yang berjalan berlawanan arah. Satu warna, lalu berubah
  * ke warna mereknya saat di-hover. `rows` memilih baris mana yang dipakai.
  */
-const SkillsLoop = ({ rows = [0, 1] }) => (
-  <div className="skills-loop">
-    {rows.map((index) => (
-      <Marquee key={index} speed={60 - index * 12} reverse={index % 2 === 1}>
-        {ROWS[index].map(([name, Icon, color, href]) => (
-          <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="tech" style={color ? { '--brand': color } : undefined}>
-            <Icon aria-hidden="true" />
-            <span>{name}</span>
-          </a>
-        ))}
-      </Marquee>
-    ))}
-  </div>
-);
+const SkillsLoop = ({ rows = [0, 1] }) => {
+  const { tools } = usePortfolioContext();
+  return (
+    <div className="skills-loop">
+      {rows.map((index) => (
+        <Marquee key={index} speed={60 - index * 12} reverse={index % 2 === 1}>
+          {tools[index].map(({ name, color, link, path }) => {
+            const Icon = ICONS[name];
+            return (
+              <a key={name} href={link} target="_blank" rel="noopener noreferrer" className="tech" style={color ? { '--brand': color } : undefined}>
+                {Icon ? <Icon aria-hidden="true" /> : <PathIcon path={path} />}
+                <span>{name}</span>
+              </a>
+            );
+          })}
+        </Marquee>
+      ))}
+    </div>
+  );
+};
 
 export default SkillsLoop;

@@ -11,10 +11,12 @@ A beautiful, modern, and responsive portfolio website built with React, Tailwind
 - ⚡ Optimized performance with code splitting
 - 🎯 SEO-friendly
 - ♿ Accessible (WCAG 2.1 compliant)
-- 📧 Working contact form with EmailJS
+- 📧 Contact form with an inbox in the dashboard
+- 🎧 Team Radio tour, project stories and interface sounds
+- 🎛️ Dashboard to edit all content
 - 🎨 Smooth scroll animations
 - 💼 Portfolio filtering
-- 💬 Testimonials carousel
+- 🎵 Spotify playlist
 - 📊 Skills visualization
 
 ## 🛠️ Tech Stack
@@ -24,7 +26,8 @@ A beautiful, modern, and responsive portfolio website built with React, Tailwind
 - **Styling:** Tailwind CSS 3+
 - **Animations:** Framer Motion, AOS
 - **Icons:** React Icons
-- **Forms:** EmailJS
+- **Backend:** Vercel Functions, Supabase (database and storage)
+- **Voice, sounds and covers:** ElevenLabs, generated once
 - **Type Animation:** React Type Animation
 - **Counter:** React CountUp
 - **Toast Notifications:** React Toastify
@@ -42,23 +45,12 @@ cd portfolio-react
 npm install
 ```
 
-3. Configure EmailJS:
-   - Sign up at [EmailJS](https://www.emailjs.com/)
-   - Create a service and template
-   - Update `src/utils/constants.js` with your EmailJS credentials:
-```javascript
-export const EMAILJS_CONFIG = {
-  serviceId: 'YOUR_SERVICE_ID',
-  templateId: 'YOUR_TEMPLATE_ID',
-  publicKey: 'YOUR_PUBLIC_KEY',
-};
-```
+3. Create the tables in the Supabase SQL Editor. The SQL files are in `database/`, which is not in Git:
+   ask the owner for `supabase_migration.sql`, `cleanup_and_update.sql` and `contact_messages.sql`, and run
+   them in that order. The `site` storage bucket is created by the first save in the dashboard.
 
-4. Customize content:
-   - Update `src/utils/constants.js` with your information
-   - Modify `src/data/projects.js` with your projects
-   - Update `src/data/services.js` with your services
-   - Change `src/data/testimonials.js` with real testimonials
+4. Copy `.env.example` to `.env.local` and fill it in. Add the same variables in Vercel
+   (Settings > Environment Variables), then redeploy.
 
 ## 🎯 Development
 
@@ -67,7 +59,8 @@ Start the development server:
 npm run dev
 ```
 
-The site will be available at `http://localhost:3000`
+The site will be available at `http://localhost:3000`. The API does not run here, so the site shows the
+content from `src/data`; run `npx vercel dev` instead to include the API and the dashboard.
 
 ## 🏗️ Build
 
@@ -98,7 +91,9 @@ portfolio-react/
 │   ├── App.jsx            # Main app component
 │   ├── main.jsx           # Entry point
 │   └── index.css          # Global styles
+├── api/                   # Vercel Functions
 ├── public/                # Static assets
+│   └── admin/             # Dashboard
 ├── index.html             # HTML template
 ├── tailwind.config.js     # Tailwind configuration
 ├── vite.config.js         # Vite configuration
@@ -124,10 +119,33 @@ Update Google Fonts in `index.html` and `tailwind.config.js`
 
 ### Content
 
-- **Personal Info:** `src/utils/constants.js`
-- **Projects:** `src/data/projects.js`
-- **Services:** `src/data/services.js`
-- **Testimonials:** `src/data/testimonials.js`
+The content of every section is edited in the [dashboard](#️-dashboard). The files in `src/data` are the
+starting values: they are used until something is saved, and whenever the server cannot be reached.
+
+## 🎛️ Dashboard
+
+Open `/admin`. The menu follows the sections of the site, and a saved change is live right away.
+
+| To change | Go to |
+|---|---|
+| Texts, photos, technology logos, CV file | the page of that section |
+| Projects, their covers, videos, screenshots and voice stories | 04. PORTFOLIO, then **Media** |
+| Songs in the playlist | 07. PLAYLIST |
+| What the Team Radio says, and the song it plays | TEAM RADIO |
+| Click, typing and scroll sounds | SOUNDS |
+| Password, link preview image, earlier versions | SETTINGS |
+
+**ElevenLabs credits** are only used when you press **Record** or **Generate**. The result is stored in
+Supabase Storage and visitors play that file. The buttons need `ELEVENLABS_API_KEY`; everything else
+works without it.
+
+**Forgot the password?** Run this in the Supabase SQL Editor:
+
+```sql
+UPDATE admin_users
+SET password_hash = extensions.crypt('YOUR NEW PASSWORD', extensions.gen_salt('bf'))
+WHERE username = 'admin';
+```
 
 ## 🚀 Deployment
 

@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { journeyPhotos, journeyStat, skillsIntro, statement } from '../../data/story';
 import { SIGNATURE, SKILLS_WORD } from '../../lib/strokes';
 import { gsap, useMotion } from '../../lib/motion';
 import { soundOnCross } from '../../lib/sound';
@@ -13,14 +12,14 @@ import './About.css';
 /** Pernyataan besar yang dibuka baris demi baris. */
 const Statement = () => {
   const ref = useRef(null);
-  const { personalInfo } = usePortfolioContext();
+  const { personalInfo, texts } = usePortfolioContext();
   useTone(ref, 'deep');
 
   return (
     <div ref={ref} className="statement shell tone-deep">
       <img src="/logo-aw.svg" alt="" className="statement-mark" />
       <Wipe className="label" align="center" text={`${personalInfo.status}, ${personalInfo.location}`} />
-      <Wipe as="h2" className="impact impact--xl" align="center" color="var(--hot)" text={statement} />
+      <Wipe as="h2" className="impact impact--xl" align="center" color="var(--hot)" text={texts.statement} />
     </div>
   );
 };
@@ -52,9 +51,10 @@ const Callout = ({ text, slot }) =>
  */
 const Journey = () => {
   const ref = useRef(null);
-  const { aboutJourney, projects } = usePortfolioContext();
+  const { aboutJourney, projects, gallery, portrait, texts } = usePortfolioContext();
   const [first, second, third, ...rest] = aboutJourney.paragraphs;
   const showcase = projects.find((project) => project.image);
+  const photo = (name) => ({ ...gallery[name], src: gallery[name].src || portrait[name] });
 
   useMotion(ref, ({ desktop }) => {
     const track = ref.current;
@@ -80,19 +80,19 @@ const Journey = () => {
     <div ref={ref} className="journey toned">
       <div className="journey-stage">
         <div className="journey-rail">
-          <Shot name="student" photo={journeyPhotos.student} />
-          <Shot name="semarang" photo={journeyPhotos.semarang} duo />
+          <Shot name="student" photo={photo('student')} />
+          <Shot name="semarang" photo={photo('semarang')} duo />
           <Callout slot="1" text={first} />
-          <Shot name="developer" photo={journeyPhotos.developer} />
-          <Shot name="face" photo={journeyPhotos.face} duo />
-          <Shot name="helmet" photo={journeyPhotos.helmet}>
+          <Shot name="developer" photo={photo('developer')} />
+          <Shot name="face" photo={photo('face')} duo />
+          <Shot name="helmet" photo={photo('helmet')}>
             <div className="shot-stat">
-              <span className="impact">{journeyStat.value}</span>
-              <span className="label">{journeyStat.label}</span>
+              <span className="impact">{texts.statValue}</span>
+              <span className="label">{texts.statLabel}</span>
             </div>
           </Shot>
           <Callout slot="2" text={second} />
-          <Shot name="suit" photo={journeyPhotos.suit} />
+          <Shot name="suit" photo={photo('suit')} />
           <Callout slot="3" text={third} />
           {showcase && (
             <Shot name="work" photo={{ src: showcase.image, caption: showcase.title, focus: '50% 0%', zoom: 1 }} />
@@ -107,14 +107,15 @@ const Journey = () => {
 /** Tulisan tangan raksasa "Skills" di belakang logo yang berjalan. */
 const Skills = () => {
   const ref = useRef(null);
+  const { texts } = usePortfolioContext();
   useTone(ref, 'base');
 
   return (
     <div ref={ref} className="skills">
       <Strokes auto duration={2.6} shape={SKILLS_WORD} className="skills-word" />
       <div className="shell skills-head">
-        <Wipe as="h2" className="impact" text={'Skills\n*& tools*'} />
-        <Wipe className="lead" text={skillsIntro} />
+        <Wipe as="h2" className="impact" text={texts.skillsTitle} />
+        <Wipe className="lead" text={texts.skillsIntro} />
       </div>
       <SkillsLoop />
     </div>

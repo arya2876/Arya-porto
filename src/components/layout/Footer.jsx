@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { FaArrowUp } from 'react-icons/fa';
 import { NAV_ITEMS } from '../../data/navigation';
-import { footerLine, portrait } from '../../data/story';
 import { SIGNATURE } from '../../lib/strokes';
 import { panelPath } from '../../lib/shapes';
 import { gsap, useMotion } from '../../lib/motion';
@@ -35,7 +34,7 @@ const Footer = () => {
   const ref = useRef(null);
   const panelRef = useRef(null);
   const { width, height } = useElementSize(panelRef);
-  const { personalInfo } = usePortfolioContext();
+  const { personalInfo, portrait, texts } = usePortfolioContext();
   const socials = useSocialList();
   useNavOnDark(panelRef, tabHeight);
 
@@ -58,7 +57,7 @@ const Footer = () => {
         <ContourCanvas />
         <div className="footer-head">
           <Strokes auto delay={0.9} shape={SIGNATURE} className="footer-sign" />
-          <Wipe className="impact impact--xl" align="center" text={footerLine} />
+          <Wipe className="impact impact--xl" align="center" text={texts.footerLine} />
         </div>
 
         <nav className="footer-column footer-column--left" aria-label="Footer">

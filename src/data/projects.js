@@ -2,7 +2,7 @@
 // yang digambar otomatis dari judulnya.
 export const projects = [
   {
-    id: 1,
+    id: 13,
     title: 'RENLE',
     category: 'web',
     description: 'Peer-to-peer rental platform with listing, booking and transaction flows.',
@@ -39,7 +39,7 @@ export const projects = [
     duration: 'May - June 2026',
   },
   {
-    id: 3,
+    id: 16,
     title: 'Digital Wellbeing App',
     category: 'mobile',
     description: 'Mobile app that combines app-usage blocking with habit tracking to help reduce doomscrolling.',
@@ -57,7 +57,7 @@ export const projects = [
     duration: 'June 2026 - Present',
   },
   {
-    id: 4,
+    id: 15,
     title: 'Kartini: Pelita di Kegelapan',
     category: 'web',
     description: '8-bit educational game with an NPC that answers in real time through the Google Gemini API.',
@@ -75,7 +75,7 @@ export const projects = [
     duration: 'Dec 2025',
   },
   {
-    id: 5,
+    id: 14,
     title: 'Interactive Portfolio',
     category: 'ui',
     description: 'Portfolio website with 3D particles, a magnetic cursor and smooth scrolling.',

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
-import { mediaOf } from '../../data/projectMedia';
 import { prefersReducedMotion } from '../../lib/motion';
 import { useNavOnDark } from '../../lib/tone';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
@@ -46,12 +45,12 @@ const useCoverVideo = (cardRef) => {
   return videoRef;
 };
 
-const ProjectCard = ({ project, category, order, onOpen }) => {
+const ProjectCard = ({ project, media, category, order, onOpen }) => {
   const ref = useRef(null);
   const seen = useInViewOnce(ref);
-  const { cover, video } = mediaOf(project);
+  const { cover, video } = media;
   const videoRef = useCoverVideo(ref);
-  const image = cover ?? project.image;
+  const image = cover || project.image;
 
   return (
     <button ref={ref} type="button" onClick={onOpen} className={`project ${seen ? 'is-seen' : ''}`} style={{ '--n': order % 3 }}>
@@ -98,8 +97,8 @@ const Fact = ({ term, children }) =>
   ) : null;
 
 /** Semua kolom proyek dari Admin Panel ditampilkan di sini. */
-const ProjectDetail = ({ project, category }) => {
-  const { cover, alt, story, screenshots = [] } = mediaOf(project);
+const ProjectDetail = ({ project, media, category }) => {
+  const { cover, alt, voice, screenshots = [] } = media;
   const own = [project.image, ...project.images].filter(Boolean);
   const images = [...new Set(own.length ? own : screenshots)];
   const paragraphs = (project.fullDescription || project.description || '').split('\n').filter((line) => line.trim());
@@ -118,7 +117,7 @@ const ProjectDetail = ({ project, category }) => {
           </ActionButton>
         )}
       </div>
-      {story && <Listen story={story} />}
+      {voice && <Listen voice={voice} />}
       {images.map((src) => (
         <img key={src} src={src} alt={`Screenshot of ${project.title}`} className="detail-image" />
       ))}
@@ -152,7 +151,7 @@ const ProjectDetail = ({ project, category }) => {
 /** Portfolio: grid kartu bertakik di atas section gelap, detail di Sheet. */
 const Portfolio = () => {
   const ref = useRef(null);
-  const { projects, portfolioCategories } = usePortfolioContext();
+  const { projects, projectMedia, portfolioCategories, texts } = usePortfolioContext();
   const { github } = useSocialLinks();
   const [active, setActive] = useState('all');
   const [selected, setSelected] = useState(null);
@@ -163,14 +162,15 @@ const Portfolio = () => {
   const filters = portfolioCategories.filter(({ id }) => id === 'all' || projects.some((project) => project.category === id));
   const visible = active === 'all' ? projects : projects.filter((project) => project.category === active);
   const categoryOf = (project) => labels[project?.category] || project?.category;
+  const mediaOf = (project) => projectMedia[project.id] ?? {};
 
   return (
     <div ref={ref} className="portfolio ink">
       <Curve edge="top" />
       <div className="shell portfolio-head">
-        <Wipe as="h2" className="impact" text={'Selected\n*Projects*'} />
+        <Wipe as="h2" className="impact" text={texts.projectsTitle} />
         <div>
-          <Wipe className="lead" text="Real products, from a rental platform to an AI-powered game. Open a card for the full story." />
+          <Wipe className="lead" text={texts.projectsIntro} />
           {filters.length > 2 && (
             <div className="chips portfolio-filters" role="group" aria-label="Filter projects">
               {filters.map(({ id, label }) => (
@@ -185,7 +185,7 @@ const Portfolio = () => {
 
       <div key={active} className="shell projects">
         {visible.map((project, i) => (
-          <ProjectCard key={project.id} project={project} category={categoryOf(project)} order={i} onOpen={() => setSelected(project)} />
+          <ProjectCard key={project.id} project={project} media={mediaOf(project)} category={categoryOf(project)} order={i} onOpen={() => setSelected(project)} />
         ))}
         {github && (
           <a href={github} target="_blank" rel="noopener noreferrer" className="project project--more" style={{ '--n': visible.length % 3 }}>
@@ -205,7 +205,7 @@ const Portfolio = () => {
       </div>
 
       <Sheet open={!!selected} title={selected?.title} onClose={() => setSelected(null)}>
-        {selected && <ProjectDetail project={selected} category={categoryOf(selected)} />}
+        {selected && <ProjectDetail project={selected} media={mediaOf(selected)} category={categoryOf(selected)} />}
       </Sheet>
       <Curve />
     </div>

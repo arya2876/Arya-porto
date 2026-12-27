@@ -6,6 +6,10 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/og.jpg",
+      "destination": "/api/site?action=preview"
+    },
+    {
       "source": "/admin",
       "destination": "/admin/index.html"
     },

@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePresence } from 'framer-motion';
 import { FaPause, FaPlay, FaTimes } from 'react-icons/fa';
-import { songs } from '../../data/playlist';
 import { usePortfolioContext } from '../../context/PortfolioDataContext';
 import { prefersReducedMotion } from '../../lib/motion';
 import { hushSound, isHeld } from '../../lib/sound';
-import { closeTour, jukebox, pauseVoice, playVoice, radioFile, useSpoken, useTimes, useVoice, voiceTime } from '../../lib/voice';
+import { closeTour, jukebox, pauseVoice, playVoice, useSpoken, useTimes, useVoice, voiceTime } from '../../lib/voice';
 import { getLenis } from '../../utils/smoothScroll';
 import { moveCard } from './radioCard';
 import { VoiceLanguage, VoiceWords } from './VoiceParts';
@@ -86,8 +85,8 @@ const until = (check, seconds) =>
     }, 100);
   });
 
-/** Lagu yang bertanda `radio` di playlist.js. Tanpa tanda: salah satu dari lagu ke-2 sampai ke-10. */
-const pickSong = () => {
+/** Lagu yang bertanda `radio`. Tanpa tanda: salah satu dari lagu ke-2 sampai ke-10. */
+const pickSong = (songs) => {
   const all = songs.map((_, i) => i);
   const marked = all.filter((i) => songs[i].radio);
   const choices = marked.length ? marked : all.slice(1, 10);
@@ -113,25 +112,29 @@ const TeamRadio = () => {
   const taken = useRef(false); // pengunjung sudah menggerakkan halamannya sendiri
   const played = useRef(false);
   const [isPresent, remove] = usePresence();
-  const { personalInfo } = usePortfolioContext();
+  const {
+    personalInfo,
+    playlist: { songs },
+    radio: { voice },
+  } = usePortfolioContext();
   const { src, playing: sounding, ended, failed, language } = useVoice();
   const playing = sounding && isPresent; // kartu yang sedang menutup tidak mengikuti rekaman lain
-  const times = useTimes('/audio/radio.json');
-  const [pick] = useState(pickSong);
+  const times = useTimes(voice);
+  const [pick] = useState(() => pickSong(songs));
   const [label, setLabel] = useState(''); // selama bagian lagu: 'Up next', lalu 'Now playing' begitu terdengar
   // Menyusul setelah HP selesai diputar. Sebelum itu browser menggeser halamannya sendiri: bukan scroll pengunjung.
   const [width, setWidth] = useState(window.innerWidth);
   const song = label !== '';
   const busy = playing || song;
 
-  const stops = useMemo(() => toStops(times?.[language].lines), [times, language]);
+  const stops = useMemo(() => toStops(times[language]?.lines), [times, language]);
   const spoken = useSpoken(useMemo(() => stops.map(({ begin }) => begin), [stops]), playing);
   const at = Math.max(0, spoken);
   const stop = stops[at];
   const quote = useSpoken(useMemo(() => (stop?.quotes ?? []).map(([[, start]]) => start - 0.15), [stop]), playing);
   // Setelah ganti bahasa saat dijeda, jumlah kutipannya bisa berbeda.
   const words = stop?.quotes[Math.min(quote, stop.quotes.length - 1)];
-  const lap = spoken < 0 ? 0 : stop.lap;
+  const lap = spoken < 0 || !stop ? 0 : stop.lap;
 
   // Pengguna keyboard langsung berada di kartu, lalu kembali ke tombol yang membukanya.
   // Yang sudah berada di tempat lain, mis. mengisi form, tidak dipindahkan.
@@ -146,7 +149,7 @@ const TeamRadio = () => {
   }, []);
 
   useLayoutEffect(() => {
-    const levels = times?.[language].levels ?? '';
+    const levels = times[language]?.levels ?? '';
     // charAt, bukan levels[n]: sesudah detik terakhir, undefined terbaca parseInt sebagai angka raksasa.
     const heard = song
       ? { on: () => isHeld('spotify'), time: () => performance.now() / 1000, level: beat }
@@ -179,14 +182,17 @@ const TeamRadio = () => {
     setLabel('');
     if (!target?.closest?.('#playlist button')) jukebox.current?.stop();
   };
-  /** Kalimat yang sama dalam bahasa `next`; +0,05 supaya tidak terhitung kalimat sebelumnya. */
-  const speak = (next) => playVoice(radioFile(next), times ? toStops(times[next].lines)[at].begin + 0.05 : 0);
+  /** Section yang sama dalam bahasa `next`, yang mungkin direkam dari naskah lain; +0,05 supaya tidak terhitung kalimat sebelumnya. */
+  const speak = (next) => {
+    const same = toStops(times[next]?.lines).find((it) => it.section === stop?.section && it.song === stop?.song);
+    playVoice(voice[next], same ? same.begin + 0.05 : 0);
+  };
   const translate = (next) => {
     if (song) halt();
     if (busy) speak(next);
   };
   // Bahasanya bisa berganti selama dijeda, juga lewat panel proyek, dan rekamannya bisa gagal dimuat.
-  const resume = () => (src === radioFile(language) && !failed ? playVoice(src) : speak(language));
+  const resume = () => (src === voice[language] && !failed ? playVoice(src) : speak(language));
   const close = () => {
     halt();
     closeTour();
@@ -215,7 +221,7 @@ const TeamRadio = () => {
 
   // Halaman baru bergerak setelah suaranya benar-benar terdengar.
   useEffect(() => {
-    if (!playing || spoken < 0 || stop.song) return undefined;
+    if (!playing || spoken < 0 || !stop || stop.song) return undefined;
     taken.current = false;
     // Kalimat terakhir diam di tempat: pengunjung sudah sampai di form kontak.
     const next = stops[at + 1];
@@ -264,12 +270,12 @@ const TeamRadio = () => {
       setLabel('');
       if (stopped) return; // dijeda di player Spotify-nya sendiri
       jukebox.current?.stop();
-      playVoice(radioFile(language));
+      playVoice(voice[language]);
     })();
     return () => {
       current = false;
     };
-  }, [song, language, pick]);
+  }, [song, language, pick, voice]);
 
   // Pengunjung menggerakkan halamannya sendiri: tur dijeda, dan gerakan itu sendiri tidak direm.
   // Dipasang ulang tiap render: halt() harus tahu apakah lagunya sedang diputar.
@@ -368,7 +374,7 @@ const TeamRadio = () => {
             <img src="/logo-aw.svg" alt="" />
           </div>
           <div className="radio-laps" aria-hidden="true">
-            {times?.[language].lines.map(({ section }, i) => (
+            {times[language]?.lines.map(({ section }, i) => (
               <i key={section} className={i < lap ? 'is-done' : ''} />
             ))}
           </div>

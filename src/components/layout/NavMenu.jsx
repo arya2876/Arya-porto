@@ -14,9 +14,10 @@ import ActionButton from '../fx/ActionButton';
 import RollText from '../fx/RollText';
 import './NavMenu.css';
 
+// Foto galeri About di sisi kiri dan kanan menu.
 const PHOTOS = [
-  ['/images/gambar1.webp', '/images/Gemini_Generated_Image_2zmaum2zmaum2zma.webp'],
-  ['/images/Gemini_Generated_Image_pdazn8pdazn8pdaz.webp', '/images/Gemini_Generated_Image_15glm215glm215gl.webp'],
+  ['student', 'suit'],
+  ['semarang', 'developer'],
 ];
 
 /**
@@ -31,7 +32,7 @@ const NavMenu = () => {
   const { isLoaded } = useLoading();
   const { theme, toggleTheme } = useTheme();
   const sound = useSound();
-  const { personalInfo } = usePortfolioContext();
+  const { personalInfo, gallery, radio } = usePortfolioContext();
   const socials = useSocialList();
   const [firstName, ...lastName] = personalInfo.name.split(' ');
 
@@ -72,7 +73,7 @@ const NavMenu = () => {
 
   const tour = () => {
     flushSync(() => setOpen(false)); // cleanup di atas mengembalikan fokus dulu, baru kartunya mengambil alih
-    startTour();
+    startTour(radio.voice);
     document.querySelector('.radio-mover')?.focus({ preventScroll: true }); // tur yang tadinya dijeda
   };
 
@@ -152,8 +153,8 @@ const NavMenu = () => {
       <div id="site-menu" ref={menuRef} className={`menu ink ${open ? 'is-open' : ''}`} {...(open ? {} : { inert: '' })}>
         {PHOTOS.map((column, side) => (
           <div key={column[0]} className={`menu-photos menu-photos--${side ? 'right' : 'left'}`} aria-hidden="true">
-            {column.map((src) => (
-              <img key={src} src={src} alt="" loading="lazy" />
+            {column.map((name) => (
+              <img key={name} src={gallery[name].src} alt="" loading="lazy" />
             ))}
           </div>
         ))}

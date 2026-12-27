@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from '../../lib/motion';
 
-const RATE = 20; // contoh keras suara per detik, sama dengan `levels` di radio.json
+const RATE = 20; // contoh keras suara per detik, sama dengan `levels` di radio-en.json
 const BAR = 7; // px per batang gelombang, termasuk celahnya
 const FOLDED = -90; // derajat: kartu terlipat, sejajar dengan pandangan
 const SWAY = 9; // derajat per layar-per-detik scroll

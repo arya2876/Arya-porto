@@ -3,7 +3,8 @@ import jwt from 'jsonwebtoken';
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const jwtSecret = process.env.JWT_SECRET || 'default-secret-change-me';
+// Service key ikut dipakai supaya JWT_SECRET yang kosong atau masih contoh tetap tidak bisa ditebak.
+const jwtSecret = `${process.env.JWT_SECRET}:${supabaseServiceKey}`;
 
 /**
  * Get Supabase client with service role (bypasses RLS)

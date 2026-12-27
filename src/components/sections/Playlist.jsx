@@ -1,12 +1,12 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { FaPlay, FaRandom } from 'react-icons/fa';
-import { fullPlaylist, songs } from '../../data/playlist';
 import { gsap, ScrollTrigger, useMotion } from '../../lib/motion';
 import { holdSound, isHeld, playSound } from '../../lib/sound';
 import { createPlayer, fetchArtwork, largeCover, vividColor } from '../../lib/spotify';
 import { useNavOnDark } from '../../lib/tone';
 import { jukebox } from '../../lib/voice';
 import { getLenis } from '../../utils/smoothScroll';
+import { usePortfolioContext } from '../../context/PortfolioDataContext';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
 import ActionButton from '../fx/ActionButton';
 import Arrow from '../fx/Arrow';
@@ -16,12 +16,8 @@ import Typed from '../fx/Typed';
 import Wipe from '../fx/Wipe';
 import './Playlist.css';
 
-const COUNT = songs.length;
 const SLOT = 17; // derajat antar judul di roda
 const number = (i) => String(i + 1).padStart(2, '0');
-const mod = (value) => ((value % COUNT) + COUNT) % COUNT;
-/** Jarak ke depan roda, -COUNT/2 .. COUNT/2: roda tidak punya ujung. */
-const around = (value) => mod(value + COUNT / 2) - COUNT / 2;
 
 const useArtwork = (link, near) => {
   const [image, setImage] = useState('');
@@ -71,25 +67,32 @@ const Slide = memo(function Slide({ song, i, side, near, onColor }) {
   );
 });
 
-// Di luar komponennya, jadi tidak ikut dirender ulang saat lagu berganti.
-const head = (
-  <div className="shell playlist-head">
-    <Wipe as="h2" className="impact impact--xl" text={'On\n*repeat*'} />
-    <div>
-      <Typed className="lead" text="Songs I keep coming back to. Scroll to turn the wheel, pick a title to play it." />
-      <ActionButton href={fullPlaylist} external variant="line" className="playlist-all">
-        My playlist on Spotify
-      </ActionButton>
+// memo: tidak ikut dirender ulang saat lagu berganti.
+const Head = memo(function Head() {
+  const { texts, playlist } = usePortfolioContext();
+  return (
+    <div className="shell playlist-head">
+      <Wipe as="h2" className="impact impact--xl" text={texts.playlistTitle} />
+      <div>
+        <Typed className="lead" text={texts.playlistIntro} />
+        {playlist.link && (
+          <ActionButton href={playlist.link} external variant="line" className="playlist-all">
+            My playlist on Spotify
+          </ActionButton>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+});
 
 /**
  * On repeat: roda judul yang berputar satu gerigi per lagu mengikuti scroll,
  * dengan sampul dan foto artisnya di samping. Klik judul memutar lagunya di
  * player resmi Spotify, yang baru dimuat pada klik pertama.
  */
-const Playlist = () => {
+const Songs = () => {
+  const { songs } = usePortfolioContext().playlist;
+  const COUNT = songs.length;
   const ref = useRef(null);
   const trackRef = useRef(null);
   const playerRef = useRef(null);
@@ -104,6 +107,9 @@ const Playlist = () => {
   useNavOnDark(ref);
 
   useMotion(trackRef, () => {
+    const mod = (value) => ((value % COUNT) + COUNT) % COUNT;
+    // Jarak ke depan roda, -COUNT/2 .. COUNT/2: roda tidak punya ujung.
+    const around = (value) => mod(value + COUNT / 2) - COUNT / 2;
     const items = [...trackRef.current.querySelectorAll('.wheel li')];
     // turn: posisi roda sekarang, goal: gerigi tujuan, lean: condong sedikit di antara dua gerigi
     const wheel = { turn: 0, goal: 0, lean: 0 };
@@ -220,13 +226,13 @@ const Playlist = () => {
     const mine = createPlayer(playerRef.current, songs[index].track, follow);
     player.current = mine;
     const it = await mine;
-    if (!it && player.current === mine) {
-      player.current = null;
-      holdSound('request', false);
-      setLoaded(null);
-      setFailed(true);
-    }
-    return it;
+    if (player.current !== mine) return undefined; // sudah diganti lagu lain
+    if (it) return it;
+    player.current = null;
+    holdSound('request', false);
+    setLoaded(null);
+    setFailed(true);
+    return undefined;
   };
   const cue = (index) => (loaded === index ? player.current : load(index));
 
@@ -278,7 +284,7 @@ const Playlist = () => {
   return (
     <div ref={ref} className="playlist ink">
       <Curve edge="top" />
-      {head}
+      <Head />
 
       <div ref={trackRef} className="playlist-track" style={{ '--songs': COUNT }}>
         <div className="playlist-stage">
@@ -348,5 +354,17 @@ const Playlist = () => {
     </div>
   );
 };
+
+/** Selama belum ada lagu, hanya judulnya yang tampil. */
+const Playlist = () =>
+  usePortfolioContext().playlist.songs.length ? (
+    <Songs />
+  ) : (
+    <div className="playlist ink">
+      <Curve edge="top" />
+      <Head />
+      <Curve />
+    </div>
+  );
 
 export default Playlist;

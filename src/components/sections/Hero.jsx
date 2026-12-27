@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { FaCode, FaHeadset } from 'react-icons/fa';
-import { heroRows } from '../../data/story';
 import { SIGNATURE } from '../../lib/strokes';
 import { drawStrokes, gsap, useMotion } from '../../lib/motion';
 import { setTone } from '../../lib/tone';
@@ -32,7 +31,7 @@ const Hero = () => {
   const portraitRef = useRef(null);
   const signRef = useRef(null);
   const scrollRef = useRef(null);
-  const { personalInfo } = usePortfolioContext();
+  const { personalInfo, texts, radio } = usePortfolioContext();
   const { isLoading, isLoaded } = useLoading();
   const socials = useSocialList();
 
@@ -116,8 +115,8 @@ const Hero = () => {
 
       <div className="hero-stage">
         <div className="hero-rows tone-deep" aria-hidden="true">
-          {heroRows.map((row) => (
-            <div key={row} className="hero-row">
+          {[texts.heroRow1, texts.heroRow2].map((row, i) => (
+            <div key={i} className="hero-row">
               {[0, 1, 2].map((copy) => (
                 <span key={copy}>{row}</span>
               ))}
@@ -145,16 +144,12 @@ const Hero = () => {
               <FaCode className="w-6 h-6" />
               <span className="label">{personalInfo.primaryRole}</span>
               <span className="hero-card-rule" />
-              <span className="label">
-                Information Systems
-                <br />
-                UDINUS Semarang
-              </span>
+              <span className="label whitespace-pre-line">{texts.heroCard}</span>
             </div>
           </NotchedFrame>
 
           <div className="hero-contact">
-            <ActionButton variant="line" icon={<FaHeadset className="w-4 h-4" />} data-sound="" className="hero-radio" onClick={startTour}>
+            <ActionButton variant="line" icon={<FaHeadset className="w-4 h-4" />} data-sound="" className="hero-radio" onClick={() => startTour(radio.voice)}>
               Team radio tour
             </ActionButton>
             <Magnetic>

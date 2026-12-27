@@ -4,29 +4,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
     <title>Admin Panel - Portfolio</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/admin/style.css">
-    <script src="https://upload-widget.cloudinary.com/latest/global/all.js" type="text/javascript"></script>
 </head>
 
 <body>
     <!-- Login Page -->
     <div id="loginPage" class="login-page">
-        <div class="login-card">
+        <form id="loginForm" class="login-card">
             <h1>🔐 Admin Panel</h1>
             <p>Login untuk mengelola portfolio</p>
             <div class="form-group">
-                <label>Username</label>
-                <input type="text" id="loginUser" class="form-control" placeholder="username" value="admin">
+                <label for="loginUser">Username</label>
+                <input type="text" id="loginUser" class="form-control" value="admin" autocomplete="username" required>
             </div>
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="loginPass" class="form-control" placeholder="password">
+                <label for="loginPass">Password</label>
+                <input type="password" id="loginPass" class="form-control" autocomplete="current-password" required>
             </div>
-            <button class="btn btn-primary btn-block" onclick="doLogin()">Login</button>
-            <p id="loginError" style="color:var(--danger);text-align:center;margin-top:16px" class="hidden"></p>
-        </div>
+            <button class="btn btn-primary btn-block">Login</button>
+            <p id="loginError" class="login-error hidden" role="alert"></p>
+        </form>
     </div>
 
     <!-- Main App -->
@@ -39,17 +39,18 @@
             </div>
             <nav id="navMenu"></nav>
             <div class="logout-btn">
-                <button class="btn btn-ghost btn-block" onclick="doLogout()">🚪 Logout</button>
+                <button type="button" id="logout" class="btn btn-ghost btn-block">🚪 Logout</button>
             </div>
         </aside>
 
         <!-- Main Content -->
         <main class="main">
             <div class="header">
+                <button type="button" id="menuToggle" class="btn btn-ghost btn-sm menu-toggle" aria-label="Menu">☰</button>
                 <h1 id="pageTitle">Dashboard</h1>
                 <div class="header-actions">
-                    <span id="adminName" style="color:var(--text-secondary)"></span>
-                    <a href="../" target="_blank" class="btn btn-ghost btn-sm">🌐 View Site</a>
+                    <span id="adminName"></span>
+                    <a href="/" target="_blank" class="btn btn-ghost btn-sm">🌐 View Site</a>
                 </div>
             </div>
             <div id="content"></div>
@@ -57,11 +58,11 @@
     </div>
 
     <!-- Modal -->
-    <div id="modalOverlay" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
-        <div class="modal">
+    <div id="modalOverlay" class="modal-overlay hidden">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
             <div class="modal-header">
                 <h3 id="modalTitle">Edit</h3>
-                <button class="close-btn" onclick="closeModal()">&times;</button>
+                <button type="button" id="modalClose" class="close-btn" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body" id="modalBody"></div>
             <div class="modal-footer" id="modalFooter"></div>
@@ -70,7 +71,7 @@
 
     <div id="toastContainer" class="toast-container"></div>
 
-    <script src="/admin/app.js"></script>
+    <script type="module" src="/admin/app.js"></script>
 </body>
 
 </html>

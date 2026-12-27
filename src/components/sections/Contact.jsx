@@ -69,7 +69,7 @@ const Field = ({ name, label, error, as: Control = 'input', children, ...rest })
 const Contact = () => {
   const ref = useRef(null);
   const lanyardRef = useRef(null);
-  const { personalInfo } = usePortfolioContext();
+  const { personalInfo, texts } = usePortfolioContext();
   const nearLanyard = useInViewOnce(lanyardRef, '1500px 0px');
   const [form, setForm] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -128,8 +128,8 @@ const Contact = () => {
   return (
     <div ref={ref} className="contact shell">
       <div className="contact-info">
-        <Wipe as="h2" className="impact" text={'Get in\n*touch*'} />
-        <Typed className="lead" text="Have a project in mind? Let's work together to bring your ideas to life." />
+        <Wipe as="h2" className="impact" text={texts.contactTitle} />
+        <Typed className="lead" text={texts.contactIntro} />
         <ul className="contact-details">
           {details.map(({ icon: Icon, text, href }) => {
             const content = (
