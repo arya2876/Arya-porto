@@ -2,10 +2,12 @@
  * Sampul, video, dan cerita suara bawaan tiap proyek; kuncinya id proyek di database.
  * Bisa diganti di dashboard admin (04 PORTFOLIO > Media). Semua kolom boleh kosong.
  *
- * cover       = ilustrasi 16:9, bagian tengahnya dipakai di kartu
+ * cover       = gambar 16:9, bagian tengahnya dipakai di kartu
  * video       = versi bergerak dari bagian tengah itu (persegi, berulang)
+ * mark        = label kecil di kartu; kosong = "Illustration" (atau "Film" kalau hanya ada film)
  * voice       = rekaman tiap bahasa, tanpa akhiran: <nama>.mp3 dan <nama>.json
  * screenshots = untuk panel detail selama proyeknya belum punya gambar
+ * films       = film bersuara di panel detail: { src, poster, title, note }
  */
 export const projectMedia = {
   13: {
@@ -22,10 +24,29 @@ export const projectMedia = {
     screenshots: ['/images/projects/ps-rental-live.webp'],
   },
   16: {
-    cover: '/images/projects/digital-wellbeing.webp',
-    video: '/videos/projects/digital-wellbeing.mp4',
-    alt: 'A hand closes a tap that pours an endless feed out of a phone, next to a growing seedling',
+    cover: '/images/projects/growhub.webp',
+    video: '/videos/projects/growhub.mp4',
+    mark: 'App screens',
+    alt: 'Three phones in a garden at night with the GrowHub app: the focus timer, the pet that blocks YouTube and the list of guarded apps',
     voice: { en: '/audio/stories/digital-wellbeing-en', id: '/audio/stories/digital-wellbeing-id' },
+    screenshots: ['/images/projects/growhub-app.webp'],
+  },
+  17: {
+    video: '/videos/projects/growhub-film.mp4',
+    films: [
+      {
+        src: '/videos/films/growhub-ad.mp4',
+        poster: '/images/projects/growhub-ad.webp',
+        title: 'Product film',
+        note: '16:9, 45 seconds, Indonesian voice-over',
+      },
+      {
+        src: '/videos/films/growhub-reel.mp4',
+        poster: '/images/projects/growhub-reel.webp',
+        title: 'News reel',
+        note: '9:16, 74 seconds, Indonesian voice-over',
+      },
+    ],
   },
   15: {
     cover: '/images/projects/kartini.webp',

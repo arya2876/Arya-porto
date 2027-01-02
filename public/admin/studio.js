@@ -1,5 +1,5 @@
 import { saveSite, site, siteCard } from './site.js';
-import { api, button, card, el, form, muted, openModal, preview, send, shrink, toast, upload } from './ui.js';
+import { api, button, card, el, form, muted, openModal, preview, send, shrink, sortable, toast, upload } from './ui.js';
 
 /**
  * Halaman yang memakai ElevenLabs lewat /api/generate: rekaman Team Radio dan cerita proyek,
@@ -185,14 +185,15 @@ const artist = ({ kind, project, note, placeholder, source, use, studio }) => {
 export const projectCards = async (project) => {
     const id = String(project.id);
     const studio = await api('generate');
-    const empty = { cover: '', video: '', alt: '', voice: { en: '', id: '' }, script: { en: '', id: '' } };
+    const empty = { cover: '', video: '', mark: '', alt: '', films: [], voice: { en: '', id: '' }, script: { en: '', id: '' } };
     const media = () => ({ ...empty, ...site.projectMedia[id] });
 
     const pictures = form(
         [
-            ['cover', 'Sampul (16:9)', 'upload', { half: true, box: COVER, note: 'Kartunya menampilkan bagian tengah; tampil dengan label "Illustration".' }],
+            ['cover', 'Sampul (16:9)', 'upload', { half: true, box: COVER, note: 'Kartunya menampilkan bagian tengah.' }],
             ['video', 'Video sampul', 'upload', { half: true, kind: 'video', note: 'MP4 atau WebM, paling besar 5 MB, tanpa suara. Diputar saat kartunya disorot.' }],
-            ['alt', 'Keterangan gambar', 'text', { note: 'Untuk pembaca layar, dalam bahasa Inggris.' }],
+            ['mark', 'Label di kartu', 'text', { half: true, note: 'Kosong = "Illustration". Untuk sampul dari layar aplikasinya: "App screens".' }],
+            ['alt', 'Keterangan gambar', 'text', { half: true, note: 'Untuk pembaca layar, dalam bahasa Inggris.' }],
         ],
         media()
     );
@@ -242,6 +243,7 @@ export const projectCards = async (project) => {
     });
     const cards = [
         siteCard('Cover', 'projectMedia', { node: pictures.node, read: () => ({ ...site.projectMedia, [id]: { ...media(), ...pictures.read() } }) }, { reset: false }),
+        filmsCard(media().films, (films) => ({ ...site.projectMedia, [id]: { ...media(), films } })),
         card('Make a cover with AI', {}, el('div', { className: 'halves' }, makers.map(({ node }) => node))),
         words,
         card('Recordings', { note: 'Boleh satu bahasa saja. Tanpa rekaman, tombol "Hear the story" tidak muncul.' }, el('div', { className: 'halves' }, both.map(({ node }) => node))),
@@ -249,6 +251,28 @@ export const projectCards = async (project) => {
     ];
     setTimeout(() => makers.forEach(({ resume }) => resume()));
     return cards;
+};
+
+/** Film bersuara di panel detail. `all(films)` = isi projectMedia lengkap dengan daftar film ini. */
+const filmsCard = (saved, all) => {
+    const films = saved.map((film) => ({ ...film }));
+    const forms = new Map(); // isian tidak dibuat ulang tiap kali urutannya berubah
+    const fields = [
+        ['src', 'Film', 'upload', { half: true, kind: 'video', limit: 50, note: 'MP4 atau WebM, paling besar 50 MB.' }],
+        ['poster', 'Gambar depan', 'upload', { half: true, note: 'Tampil sebelum filmnya diputar.' }],
+        ['title', 'Judul', 'text', { half: true }],
+        ['note', 'Keterangan', 'text', { half: true, note: 'Misalnya: 16:9, 45 seconds.' }],
+    ];
+    const list = sortable(films, (film) => {
+        if (!forms.has(film)) forms.set(film, form(fields, film));
+        return el('div', { className: 'row-main' }, forms.get(film).node);
+    }, { empty: 'Belum ada film.' });
+    const add = button('+ Add film', () => {
+        films.push({});
+        list.change();
+    });
+    const read = () => all(films.map((film) => forms.get(film).read()).filter(({ src }) => src));
+    return siteCard('Films', 'projectMedia', { node: list.node, read }, { reset: false, actions: [add], note: 'Video bersuara yang diputar di panel detail, misalnya iklan atau hasil editing. Di kartunya tampil gambar utama proyek.' });
 };
 
 const screenshotsCard = (project) => {

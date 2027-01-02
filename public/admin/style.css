@@ -217,6 +217,7 @@ audio { height: 36px; max-width: 100%; }
 .row small, .picks small { display: block; color: var(--text-secondary); }
 .dot { width: 12px; height: 12px; border-radius: 50%; }
 .row-main:has(.song-cover) { flex-wrap: nowrap; }
+.row-main > .form { flex: 1; }
 .song-cover { flex: none; width: 44px; height: 44px; border-radius: 4px; background: var(--bg-hover); }
 .adder { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .adder > :first-child { flex: 1; }

@@ -216,6 +216,30 @@
   margin-top: 1.5rem;
   border-radius: 0.75rem;
 }
+/* Film tegak dibatasi tingginya, supaya tombol putarnya tetap terlihat. */
+.films {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+.film video {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: min(78vh, 44rem);
+  border-radius: 0.75rem;
+  background-color: #000;
+}
+.film figcaption {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.75rem;
+  line-height: 1.5;
+}
+.film figcaption span {
+  color: var(--muted);
+}
 .detail-note {
   margin-top: 0.5rem;
   color: var(--muted);

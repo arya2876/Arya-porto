@@ -11,6 +11,7 @@ import Curve from '../fx/Curve';
 import NotchedFrame from '../fx/NotchedFrame';
 import Sheet from '../fx/Sheet';
 import Wipe from '../fx/Wipe';
+import Films from '../ui/Films';
 import Listen from '../voice/Listen';
 import './Portfolio.css';
 
@@ -48,7 +49,7 @@ const useCoverVideo = (cardRef) => {
 const ProjectCard = ({ project, media, category, order, onOpen }) => {
   const ref = useRef(null);
   const seen = useInViewOnce(ref);
-  const { cover, video } = media;
+  const { cover, video, mark, films = [] } = media;
   const videoRef = useCoverVideo(ref);
   const image = cover || project.image;
 
@@ -77,7 +78,7 @@ const ProjectCard = ({ project, media, category, order, onOpen }) => {
           )}
           {video && !prefersReducedMotion() && <video ref={videoRef} src={video} muted loop playsInline preload="none" />}
         </span>
-        {cover && <span className="label project-mark">Illustration</span>}
+        {(cover || films.length > 0) && <span className="label project-mark">{mark || (cover ? 'Illustration' : 'Film')}</span>}
       </NotchedFrame>
       <span className="project-caption">
         <span className="impact project-title">{project.title}</span>
@@ -98,8 +99,9 @@ const Fact = ({ term, children }) =>
 
 /** Semua kolom proyek dari Admin Panel ditampilkan di sini. */
 const ProjectDetail = ({ project, media, category }) => {
-  const { cover, alt, voice, screenshots = [] } = media;
-  const own = [project.image, ...project.images].filter(Boolean);
+  const { cover, alt, mark, voice, screenshots = [], films = [] } = media;
+  // Gambar utama proyek film hanya potongan filmnya: cukup di kartu.
+  const own = [!films.length && project.image, ...project.images].filter(Boolean);
   const images = [...new Set(own.length ? own : screenshots)];
   const paragraphs = (project.fullDescription || project.description || '').split('\n').filter((line) => line.trim());
 
@@ -118,13 +120,14 @@ const ProjectDetail = ({ project, media, category }) => {
         )}
       </div>
       {voice && <Listen voice={voice} />}
+      {films.length > 0 && <Films films={films} />}
       {images.map((src) => (
         <img key={src} src={src} alt={`Screenshot of ${project.title}`} className="detail-image" />
       ))}
-      {!images.length && cover && (
+      {!images.length && !films.length && cover && (
         <figure>
           <img src={cover} alt={alt} className="detail-image" />
-          <figcaption className="label detail-note">Illustration</figcaption>
+          <figcaption className="label detail-note">{mark || 'Illustration'}</figcaption>
         </figure>
       )}
       <div className="detail-columns">

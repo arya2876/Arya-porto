@@ -115,8 +115,8 @@ export const preview = (url, kind = 'image') => {
 };
 
 /** Isian berkas: pratinjau, tombol pilih (atau seret ke sini), dan tombol kosongkan. `fallback` = yang dipakai situs selama kosong. */
-export const upload = (value, { kind = 'image', box, clear = true, fallback } = {}) => {
-    const { accept, limit } = KINDS[kind];
+export const upload = (value, { kind = 'image', box, clear = true, fallback, limit = KINDS[kind].limit } = {}) => {
+    const { accept } = KINDS[kind];
     let url = value || '';
     let busy = false;
     const view = el('div', { className: 'upload-view' });

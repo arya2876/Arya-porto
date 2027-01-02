@@ -40,21 +40,39 @@ export const projects = [
   },
   {
     id: 16,
-    title: 'Digital Wellbeing App',
+    title: 'GrowHub',
     category: 'mobile',
-    description: 'Mobile app that combines app-usage blocking with habit tracking to help reduce doomscrolling.',
+    description: 'Android app against doomscrolling: a pet guards the apps you pick, tires when you scroll and grows while you focus.',
     fullDescription:
-      'An early-stage solo project in React Native and Expo. The core features are screen-time monitoring, app blocking and habit tracking, designed to help users reduce doomscrolling.',
+      'You pick the apps that cost you time and give them a daily limit. When it runs out, your pet steps in, and you have to wait 10 seconds before you can force your way through.\nFocus sessions earn coins, experience and energy. The pet hatches from an egg and changes form three times, up to Guardian at level 30.\nA native Kotlin module sees which app is open and keeps the guard running in the background. An AI coach chats, plans the day and writes a weekly report. The pets, gardens and icons are modelled in Blender.\nSolo project, still in development: it is not on Google Play yet.',
     image: '',
     images: [],
-    technologies: ['React Native', 'Expo'],
-    tags: ['Mobile', 'Habit tracking', 'In progress'],
+    technologies: ['React Native', 'Expo', 'TypeScript', 'Kotlin', 'Supabase', 'Google Gemini API', 'Blender'],
+    tags: ['Android', 'App blocker', 'Virtual pet', 'AI coach', 'In progress'],
     liveUrl: '',
     githubUrl: '',
     featured: false,
     year: '2026',
     client: 'Own product (Mobile Developer, solo)',
     duration: 'June 2026 - Present',
+  },
+  {
+    id: 17,
+    title: 'GrowHub Ad Films',
+    category: 'video',
+    description: 'Two ads for GrowHub: a 45-second product film, and a vertical reel where its four pets react to the news.',
+    fullDescription:
+      "The product film goes from the problem to the app in 15 scenes, with real app screens and the app's own pets rendered in Blender.\nThe reel cuts together real headlines about screen time and social media limits, with the sources on screen, while the pets watch and react.\nMotion graphics run in Three.js and are rendered frame by frame. Voice-over, music and effects are AI-generated with ElevenLabs and mixed to the cut.\nThe pacing follows two reference reels. Script, characters and app screens are GrowHub's own; the reel also uses free-licence stock clips.",
+    image: '/images/projects/growhub-film.webp',
+    images: [],
+    technologies: ['Blender', 'Three.js', 'FFmpeg', 'ElevenLabs'],
+    tags: ['Video ad', 'Motion graphics', '3D animation', 'Sound mix'],
+    liveUrl: '',
+    githubUrl: '',
+    featured: false,
+    year: '2027',
+    client: 'Own product (Video Editor)',
+    duration: 'Dec 2026 - Jan 2027',
   },
   {
     id: 15,
@@ -100,6 +118,7 @@ export const portfolioCategories = [
   { id: 'web', label: 'Web Development' },
   { id: 'ui', label: 'UI/UX Design' },
   { id: 'mobile', label: 'Mobile App' },
+  { id: 'video', label: 'Video Editing' },
 ];
 
 export default projects;
