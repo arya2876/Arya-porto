@@ -23,7 +23,7 @@ PUBLIC = HERE.parent / 'public'
 WIDTH, HEIGHT = 1284, 2046  # ukuran foto di situs; satuan semua angka di bawah
 PIVOT = np.array([650.0, 640.0, 50.0])  # sumbu putar badan; sama dengan di portrait3d.js
 FAR = 4.0 * WIDTH  # jarak kamera; sama dengan DIST di portrait3d.js
-STEP = 24  # jarak titik lembar relief
+STEP = 32  # jarak titik lembar relief
 HELMET_DEPTH = 0.5  # 1 = setebal helm aslinya; lebih pipih supaya gambar di sisinya tidak tertarik
 
 
@@ -64,7 +64,7 @@ def sheet(depth, bottom):
 
 
 class Shell(ghost.Shell):
-    def seam(self, *line, sides=4, **options):
+    def seam(self, *line, sides=3, **options):
         return super().seam(*line, sides=sides, **options)
 
 
@@ -96,7 +96,7 @@ class Helmet:
         p = np.asarray(points) * self.half
         return world(np.c_[self.x + p[:, 0], (self.top + self.low) / 2 - p[:, 2], -p[:, 1]])
 
-    def glass(self, rows=34, cols=73):
+    def glass(self, rows=28, cols=57):
         """Satu permukaan mulus. uv = (sudut, ketinggian), dipakai garis pindai di shader."""
         theta = np.linspace(-math.pi, math.pi, cols)
         v = np.linspace(0.0005, 1, rows)[:, None] ** 1.35 * self.shell.rim(theta)

@@ -72,9 +72,9 @@
 }
 
 /* Foto dipasang lebih tinggi dari layar: kepala besar, badan terpotong bawah. Isi fotonya
-   berakhir di 1,15 x lebarnya; 77svh menjaga ujung itu tetap di bawah layar yang sangat tinggi. */
+   berakhir di 1,07 x lebarnya; 83svh menjaga ujung itu tetap di bawah layar yang sangat tinggi. */
 .hero-portrait {
-  --w: max(min(116svh, 175vw), 77svh);
+  --w: max(min(116svh, 175vw), 83svh);
   position: absolute;
   top: max(9svh, 4.25rem);
   bottom: 0;
