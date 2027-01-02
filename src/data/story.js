@@ -31,8 +31,9 @@ export const texts = {
 };
 
 /**
- * Potret besar di Hero, About, Experience, dan Footer: dua gambar 1284 x 2046 tanpa
- * latar, dengan posisi kepala yang sama persis.
+ * Potret besar di Hero, About, Experience, dan Footer: dua gambar berasio 1284 x 2046 tanpa
+ * latar, dengan posisi kepala yang sama persis. Setelah menggantinya, jalankan
+ * blender/hero_photo.py supaya model 3D-nya ikut pas.
  */
 export const portrait = {
   face: '/images/hero-normal.webp',

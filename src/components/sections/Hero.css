@@ -71,9 +71,10 @@
   opacity: 0;
 }
 
-/* Foto dipasang lebih tinggi dari layar: kepala besar, badan terpotong bawah. */
+/* Foto dipasang lebih tinggi dari layar: kepala besar, badan terpotong bawah. Isi fotonya
+   berakhir di 1,15 x lebarnya; 77svh menjaga ujung itu tetap di bawah layar yang sangat tinggi. */
 .hero-portrait {
-  --w: min(116svh, 175vw);
+  --w: max(min(116svh, 175vw), 77svh);
   position: absolute;
   top: max(9svh, 4.25rem);
   bottom: 0;
@@ -98,6 +99,11 @@
 .hero.is-in .helmet {
   opacity: 1;
   transform: none;
+}
+/* Kanvas lebih besar sedikit dari fotonya: lengan dan puncak helm bergeser saat badan menoleh. */
+.helmet-stage {
+  position: absolute;
+  inset: -1.5rem -3% 0;
 }
 .helmet img,
 .helmet canvas {

@@ -1,4 +1,4 @@
-/** Utilitas WebGL2 kecil yang dipakai ContourCanvas dan HelmetReveal. */
+/** Utilitas WebGL2 kecil yang dipakai ContourCanvas, fluid.js, dan portrait3d.js. */
 
 const VERTEX = `#version 300 es
 in vec2 position;
@@ -30,6 +30,42 @@ float noise(vec3 p) {
     u.z);
 }`;
 
+/** Nama attribute di shader; urutannya sama dengan `attributes` di createMesh. */
+const ATTRIBUTES = ['position', 'normal', 'uv'];
+
+/** `attributes`: [jumlah, tipe, offset] per attribute, semuanya dinormalisasi. */
+export const createMesh = (gl, { vertices, indices, stride, attributes }) => {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  attributes.forEach(([size, type, offset], i) => {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, size, type, true, stride, offset);
+  });
+  gl.bindVertexArray(null);
+  return { vao, count: indices.length };
+};
+
+export const clampTexture = (gl, filter) => {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
+};
+
+export const imageTexture = (gl, image) => {
+  const texture = clampTexture(gl, gl.LINEAR_MIPMAP_LINEAR);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return texture;
+};
+
 const compile = (gl, type, source) => {
   const shader = gl.createShader(type);
   gl.shaderSource(shader, source);
@@ -60,17 +96,20 @@ export const createGL = (host) => {
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 
-  /** Program satu layar penuh; `draw(uniforms)` menerima angka, array 2-4, atau tekstur. */
-  const program = (fragment) => {
+  /**
+   * `draw(uniforms, mesh)`: uniform berupa angka, array 2-4, atau tekstur. Tanpa `mesh`
+   * (lihat createMesh) yang digambar satu layar penuh.
+   */
+  const program = (fragment, vertex = VERTEX) => {
     const prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERTEX));
+    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, vertex));
     gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;\n${fragment}`));
-    gl.bindAttribLocation(prog, 0, 'position');
+    ATTRIBUTES.forEach((name, i) => gl.bindAttribLocation(prog, i, name));
     gl.linkProgram(prog);
     const locations = {};
     const at = (name) => (locations[name] ??= gl.getUniformLocation(prog, name));
 
-    return (uniforms) => {
+    return (uniforms, mesh) => {
       gl.useProgram(prog);
       let unit = 0;
       Object.entries(uniforms).forEach(([name, value]) => {
@@ -82,6 +121,12 @@ export const createGL = (host) => {
         } else if (Array.isArray(value)) gl[`uniform${value.length}fv`](at(name), value);
         else gl.uniform1f(at(name), value);
       });
+      gl.bindVertexArray(mesh?.vao ?? null);
+      if (mesh) {
+        gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        return;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

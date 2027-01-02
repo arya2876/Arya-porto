@@ -16,10 +16,10 @@ import NotchedFrame from '../fx/NotchedFrame';
 import Strokes from '../fx/Strokes';
 import './Hero.css';
 
-// Posisi kepala di foto (1284 x 2046), sebagai bagian dari tinggi foto.
+// Posisi kepala di foto (rasio 1284 x 2046), sebagai bagian dari tinggi foto.
 const FACE_RATIO = 2046 / 1284;
-const HEAD_CENTER = 0.186;
-const HEAD_HEIGHT = 0.26;
+const HEAD_CENTER = 0.197;
+const HEAD_HEIGHT = 0.29;
 
 /**
  * Hero: potret besar dengan helm yang tersingkap kursor. Saat scroll, potret
@@ -127,7 +127,7 @@ const Hero = () => {
         <div className="hero-frame">
           <div className="hero-backdrop" />
           <div className="hero-portrait">
-            <HelmetReveal ref={portraitRef} alt={`Illustration of ${personalInfo.name} in a red racing suit`} />
+            <HelmetReveal ref={portraitRef} alt={`Portrait of ${personalInfo.name} in a red racing suit`} />
           </div>
         </div>
 
