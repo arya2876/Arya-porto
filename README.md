@@ -129,7 +129,7 @@ Open `/admin`. The menu follows the sections of the site, and a saved change is 
 | To change | Go to |
 |---|---|
 | Texts, photos, technology logos, CV file | the page of that section |
-| Projects, their covers, videos, films, screenshots and voice stories | 04. PORTFOLIO, then **Media** |
+| Projects, their covers, videos, films, app download (APK), screenshots and voice stories | 04. PORTFOLIO, then **Media** |
 | Songs in the playlist | 07. PLAYLIST |
 | What the Team Radio says, and the song it plays | TEAM RADIO |
 | Click, typing and scroll sounds | SOUNDS |

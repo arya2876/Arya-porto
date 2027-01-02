@@ -73,9 +73,9 @@ const toProject = (row) => ({
 const toCertificate = (row) => ({ ...row, credential_url: cleanUrl(row.credential_url) });
 
 /** Rekaman yang belum dibuat tersimpan sebagai alamat kosong: buang, supaya tombolnya tidak muncul. */
-const toMedia = ({ voice = {}, ...media }) => {
+const toMedia = ({ voice = {}, app, ...media }) => {
     const recorded = Object.entries(voice).filter(([, src]) => src);
-    return { ...media, voice: recorded.length ? Object.fromEntries(recorded) : undefined };
+    return { ...media, app: app && { ...app, link: cleanUrl(app.link) }, voice: recorded.length ? Object.fromEntries(recorded) : undefined };
 };
 
 /** Kategori di DB memakai `slug` dan sudah memuat 'all'; id angkanya diabaikan. */

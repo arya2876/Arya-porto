@@ -25,11 +25,12 @@ const FILES = {
     'audio/wav': 'wav',
     'audio/x-wav': 'wav',
     'audio/ogg': 'ogg',
+    'application/vnd.android.package-archive': 'apk',
     'application/pdf': 'pdf',
     'application/msword': 'doc',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
 };
-const FOLDERS = ['image', 'video', 'sound', 'file'];
+const FOLDERS = ['image', 'video', 'sound', 'file', 'app'];
 
 const readSong = async (link) => {
     const id = link.match(/\btrack[/:](\w{22})\b/)?.[1];

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
+import { FaAndroid, FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
 import { prefersReducedMotion } from '../../lib/motion';
 import { useNavOnDark } from '../../lib/tone';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
@@ -99,7 +99,8 @@ const Fact = ({ term, children }) =>
 
 /** Semua kolom proyek dari Admin Panel ditampilkan di sini. */
 const ProjectDetail = ({ project, media, category }) => {
-  const { cover, alt, mark, voice, screenshots = [], films = [] } = media;
+  const { cover, alt, mark, voice, screenshots = [], films = [], app = {} } = media;
+  const download = app.file || app.link;
   // Gambar utama proyek film hanya potongan filmnya: cukup di kartu.
   const own = [!films.length && project.image, ...project.images].filter(Boolean);
   const images = [...new Set(own.length ? own : screenshots)];
@@ -108,6 +109,12 @@ const ProjectDetail = ({ project, media, category }) => {
   return (
     <>
       <div className="detail-actions">
+        {download && (
+          // Berkasnya langsung terunduh; halaman lain (Google Play, Drive) dibuka di tab baru.
+          <ActionButton href={download} external={!/\.apk$/i.test(download)} icon={<FaAndroid className="w-4 h-4" />}>
+            {app.label || 'Download for Android'}
+          </ActionButton>
+        )}
         {project.liveUrl && project.liveUrl !== '#' && (
           <ActionButton href={project.liveUrl} external icon={<FaExternalLinkAlt className="w-3 h-3" />}>
             Live site
@@ -119,6 +126,7 @@ const ProjectDetail = ({ project, media, category }) => {
           </ActionButton>
         )}
       </div>
+      {download && app.note && <p className="label detail-note">{app.note}</p>}
       {voice && <Listen voice={voice} />}
       {films.length > 0 && <Films films={films} />}
       {images.map((src) => (

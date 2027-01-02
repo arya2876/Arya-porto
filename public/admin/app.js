@@ -14,6 +14,7 @@ const dashboard = async () => {
         ['Ubah ucapan di radio', 'TEAM RADIO: ubah teksnya, Record, dengarkan, lalu Use this.'],
         ['Ganti lagu di radio', 'Tambah lagunya di 07 PLAYLIST, lalu centang di TEAM RADIO.'],
         ['Proyek baru', '04 PORTFOLIO: + Add, lalu tombol Media untuk sampul, video, dan cerita suaranya.'],
+        ['File APK atau iklan proyek', '04 PORTFOLIO: tombol Media di proyeknya, lalu App download atau Films.'],
         ['Salah ubah', 'SETTINGS > Earlier versions mengembalikan isi yang lama.'],
     ];
     return [

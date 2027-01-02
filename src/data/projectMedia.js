@@ -8,6 +8,7 @@
  * voice       = rekaman tiap bahasa, tanpa akhiran: <nama>.mp3 dan <nama>.json
  * screenshots = untuk panel detail selama proyeknya belum punya gambar
  * films       = film bersuara di panel detail: { src, poster, title, note }
+ * app         = tombol unduh aplikasi: { file, link, label, note }; `file` didahulukan
  */
 export const projectMedia = {
   13: {

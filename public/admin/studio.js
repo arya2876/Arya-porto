@@ -185,7 +185,7 @@ const artist = ({ kind, project, note, placeholder, source, use, studio }) => {
 export const projectCards = async (project) => {
     const id = String(project.id);
     const studio = await api('generate');
-    const empty = { cover: '', video: '', mark: '', alt: '', films: [], voice: { en: '', id: '' }, script: { en: '', id: '' } };
+    const empty = { cover: '', video: '', mark: '', alt: '', films: [], app: { file: '', link: '', label: '', note: '' }, voice: { en: '', id: '' }, script: { en: '', id: '' } };
     const media = () => ({ ...empty, ...site.projectMedia[id] });
 
     const pictures = form(
@@ -243,6 +243,7 @@ export const projectCards = async (project) => {
     });
     const cards = [
         siteCard('Cover', 'projectMedia', { node: pictures.node, read: () => ({ ...site.projectMedia, [id]: { ...media(), ...pictures.read() } }) }, { reset: false }),
+        appCard(media().app, (app) => ({ ...site.projectMedia, [id]: { ...media(), app } })),
         filmsCard(media().films, (films) => ({ ...site.projectMedia, [id]: { ...media(), films } })),
         card('Make a cover with AI', {}, el('div', { className: 'halves' }, makers.map(({ node }) => node))),
         words,
@@ -251,6 +252,20 @@ export const projectCards = async (project) => {
     ];
     setTimeout(() => makers.forEach(({ resume }) => resume()));
     return cards;
+};
+
+/** Tombol unduh aplikasi di panel detail. `all(app)` = isi projectMedia lengkap dengan aplikasi ini. */
+const appCard = (saved, all) => {
+    const { node, read } = form(
+        [
+            ['file', 'File APK', 'upload', { half: true, kind: 'app', note: 'Paling besar 50 MB. Lebih besar dari itu: isi link di sebelahnya.' }],
+            ['link', 'Atau link unduhan', 'text', { half: true, note: 'Misalnya GitHub Releases atau Google Play. Dipakai kalau File APK kosong.' }],
+            ['label', 'Tulisan tombol', 'text', { half: true, note: 'Kosong = "Download for Android".' }],
+            ['note', 'Keterangan di bawah tombol', 'text', { half: true, note: 'Misalnya: Version 1.0.0, 55 MB, Android 7 or newer.' }],
+        ],
+        saved
+    );
+    return siteCard('App download', 'projectMedia', { node, read: () => all(read()) }, { reset: false, note: 'Tombol unduh aplikasi di panel detail. Kosongkan File APK dan link untuk menghilangkan tombolnya.' });
 };
 
 /** Film bersuara di panel detail. `all(films)` = isi projectMedia lengkap dengan daftar film ini. */

@@ -81,7 +81,9 @@ const KINDS = {
     video: { accept: 'video/mp4,video/webm', limit: 5 },
     sound: { accept: 'audio/mpeg,audio/wav,audio/ogg', limit: 2 },
     file: { accept: 'image/*,.pdf,.doc,.docx', limit: 10 },
+    app: { accept: '.apk', limit: 50 }, // batas satu berkas di Supabase Free
 };
+const APK = 'application/vnd.android.package-archive';
 
 /** Perkecil gambar di browser supaya situsnya tetap ringan. `crop` = isi penuh kotaknya, kelebihannya dipotong. */
 export const shrink = async (source, { width = 1600, height = 1600, crop = false, type = 'image/webp' } = {}) => {
@@ -110,6 +112,7 @@ export const preview = (url, kind = 'image') => {
     if (!url) return muted('Belum ada.');
     if (kind === 'video') return el('video', { src: url, controls: true, muted: true, loop: true, playsInline: true });
     if (kind === 'sound') return el('audio', { src: url, controls: true, preload: 'none' });
+    if (kind === 'app') return el('a', { href: url, className: 'btn btn-ghost btn-sm', textContent: `📦 ${decodeURIComponent(url.split('/').pop())}` });
     if (kind === 'file' && !isImage(url)) return el('a', { href: url, target: '_blank', rel: 'noopener', className: 'btn btn-ghost btn-sm', textContent: '📄 View file' });
     return el('img', { src: url, alt: '', loading: 'lazy' });
 };
@@ -128,13 +131,19 @@ export const upload = (value, { kind = 'image', box, clear = true, fallback, lim
     };
     const take = async (file) => {
         if (!file) return;
-        if (file.size > limit * MB) throw new Error(`Berkasnya terlalu besar, paling besar ${limit} MB.`);
+        if (file.size > limit * MB) {
+            const instead = kind === 'app' ? ' Taruh di GitHub Releases atau Google Drive, lalu isi link-nya.' : '';
+            throw new Error(`Berkasnya ${Math.ceil(file.size / MB)} MB, paling besar ${limit} MB.${instead}`);
+        }
         const isPicture = file.type.startsWith('image/');
-        if (isPicture ? !accept.startsWith('image/') : kind === 'image') throw new Error('Jenis berkasnya tidak cocok.');
+        const isApp = /\.apk$/i.test(file.name);
+        if (isApp !== (kind === 'app') || (isPicture ? !accept.startsWith('image/') : kind === 'image')) throw new Error('Jenis berkasnya tidak cocok.');
         busy = true;
         view.replaceChildren(muted('Mengunggah…'));
         try {
-            url = await send(isPicture ? await shrink(file, box) : file, kind, file.name);
+            // Tidak semua browser mengenali jenis berkas APK.
+            const blob = isPicture ? await shrink(file, box) : isApp ? file.slice(0, file.size, APK) : file;
+            url = await send(blob, kind, file.name);
         } finally {
             busy = false;
             change(url);
